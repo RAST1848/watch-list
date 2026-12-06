@@ -1206,7 +1206,7 @@ function abrirAjustes() {
       return '<button class="schip' + (i === yo ? ' sel' : '') + '" onclick="cambiarQuien(' + i + ')">' + esc(n) + '</button>';
     }).join('') + '</span></div>' +
     '<div class="set-row">Notifications on this phone <span class="switch" id="sw-push"><i></i></span></div></div>' +
-    '<div class="pick-n" style="margin:10px 2px 0;text-align:left">With notifications on, this phone gets an alert when something moves to Watched (to rate it), when a title lands on your platforms or in theaters, and a fun fact on Fridays. ' +
+    '<div class="pick-n" style="margin:10px 2px 0;text-align:left">With notifications on, this phone gets an alert when something moves to Watched (to rate it), when a title lands on your platforms or in theaters. ' +
     (ST.demo ? 'They are off in demo mode.' : '') + '</div>';
   $('sheet-ajustes').innerHTML = html;
   abrirHoja('sheet-ajustes');
@@ -1302,7 +1302,7 @@ function ofrecerPush() {
   setTimeout(function () {
     try { localStorage.setItem('wl_push_preg', '1'); } catch (e) { }
     confirmar('🔔 Do you wish to get notifications?',
-      'An alert when something moves to Watched (so you can rate it), when a title from the list lands on your platforms or in theaters, and a fun fact on Fridays. You can change this anytime in ⚙️ Settings.',
+      'An alert when something moves to Watched (so you can rate it), and when a title from the list lands on your platforms or in theaters. You can change this anytime in ⚙️ Settings.',
       'Turn them on').then(function (ok) { if (ok) activarPush(null); });
   }, 1200);
 }
