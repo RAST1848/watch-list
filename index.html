@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Watch list</title>
+<meta name="description" content="Nuestra lista de películas y series">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<!-- iPhone: instalable a pantalla completa con icono propio -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Watch list">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<script src="config.js"></script>
+<style>
+/* ============================================================
+   WATCH LIST — app (Fase 1)
+   Estilo iOS: en iPhone usa SF Pro y en Android Roboto (las
+   tipografías nativas de cada sistema).
+   ============================================================ */
+:root {
+  --bg: #F2F2F7; --card: #FFFFFF; --label: #000;
+  --secondary: rgba(60,60,67,.60); --tertiary: rgba(60,60,67,.30);
+  --separator: rgba(60,60,67,.29); --fill: rgba(118,118,128,.12);
+  --blue: #007AFF; --green: #34C759; --orange: #FF9500; --red: #FF3B30; --purple: #AF52DE;
+  --tabbar-bg: rgba(249,249,249,.82); --sheet: #FFFFFF; --sheetcell: #F2F2F7;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000; --card: #1C1C1E; --label: #FFF;
+    --secondary: rgba(235,235,245,.60); --tertiary: rgba(235,235,245,.30);
+    --separator: rgba(84,84,88,.60); --fill: rgba(118,118,128,.24);
+    --blue: #0A84FF; --green: #30D158; --orange: #FF9F0A; --red: #FF453A; --purple: #BF5AF2;
+    --tabbar-bg: rgba(22,22,24,.82); --sheet: #1C1C1E; --sheetcell: #2C2C2E;
+  }
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', Roboto, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg); color: var(--label);
+  -webkit-font-smoothing: antialiased; min-height: 100%;
+  max-width: 520px; margin: 0 auto; overflow-x: hidden;
+  -webkit-user-select: none; user-select: none;
+  overscroll-behavior-y: none;
+}
+input, select, button, textarea { font-family: inherit; }
+
+.screen { display: none; padding: calc(14px + env(safe-area-inset-top)) 16px calc(130px + env(safe-area-inset-bottom)); min-height: 100vh; }
+.screen.active { display: block; }
+.nav { display: flex; align-items: center; justify-content: space-between; margin: 6px 0; }
+.large-title { font-size: 34px; font-weight: 700; letter-spacing: .3px; }
+.navbtns { display: flex; gap: 10px; }
+.roundbtn {
+  width: 34px; height: 34px; border-radius: 50%; background: var(--fill); border: 0;
+  color: var(--blue); font-size: 22px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.roundbtn:active { opacity: .6; }
+.roundbtn.girando svg { animation: girar 1s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+
+.search {
+  display: flex; align-items: center; gap: 7px; background: var(--fill);
+  border-radius: 12px; height: 38px; padding: 0 10px; margin: 8px 0 12px; color: var(--secondary);
+}
+.search input { flex: 1; border: 0; background: none; outline: none; font-size: 17px; color: var(--label); min-width: 0; }
+.search input::placeholder { color: var(--secondary); }
+.search .limpiar { display: none; border: 0; background: var(--tertiary); color: var(--card); width: 18px; height: 18px; border-radius: 50%; font-size: 12px; line-height: 1; cursor: pointer; }
+
+.segmented { display: flex; background: var(--fill); border-radius: 9px; padding: 2px; margin-bottom: 14px; }
+.segmented button { flex: 1; border: 0; background: none; border-radius: 7px; padding: 6px 0; font-size: 13px; font-weight: 600; color: var(--label); cursor: pointer; }
+.segmented button.sel { background: var(--card); box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+@media (prefers-color-scheme: dark) { .segmented button.sel { background: #636366; } }
+
+.section-h { font-size: 13px; color: var(--secondary); text-transform: uppercase; letter-spacing: .06em; margin: 18px 16px 7px; }
+.group { background: var(--card); border-radius: 14px; overflow: hidden; margin-bottom: 4px; }
+
+.row { display: flex; align-items: center; gap: 12px; padding: 9px 14px; position: relative; cursor: pointer; }
+.row:active { background: var(--fill); }
+.row + .row::before { content: ''; position: absolute; top: 0; left: 70px; right: 0; height: .5px; background: var(--separator); }
+.poster {
+  width: 44px; height: 66px; border-radius: 6px; flex: none; position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  color: rgba(255,255,255,.92); font-size: 21px; font-weight: 700;
+}
+.poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.poster.big { width: 104px; height: 156px; border-radius: 12px; font-size: 44px; }
+.r-main { flex: 1; min-width: 0; }
+.r-title { font-size: 16px; font-weight: 600; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r-sub { font-size: 13px; color: var(--secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r-status { font-size: 13px; margin-top: 2px; display: flex; align-items: center; gap: 5px; white-space: nowrap; overflow: hidden; }
+.dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: currentColor; }
+.chev { color: var(--tertiary); flex: none; }
+.c-blue { color: var(--blue); } .c-green { color: var(--green); } .c-orange { color: var(--orange); }
+.c-red { color: var(--red); } .c-gray { color: var(--secondary); } .c-purple { color: var(--purple); }
+
+.progress { height: 4px; border-radius: 2px; background: var(--fill); margin-top: 6px; overflow: hidden; }
+.progress i { display: block; height: 100%; border-radius: 2px; background: var(--blue); }
+
+.chips { display: flex; gap: 6px; flex: none; }
+.chip { min-width: 40px; padding: 5px 8px; border-radius: 999px; background: var(--fill); font-size: 13px; font-weight: 600; text-align: center; }
+.chip.pend { color: var(--orange); background: rgba(255,149,0,.15); }
+
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; height: 50px; border-radius: 999px; border: 0; cursor: pointer;
+  font-size: 17px; font-weight: 600;
+}
+.btn.primary { background: var(--blue); color: #fff; }
+.btn.gray { background: var(--fill); color: var(--blue); }
+.btn.rojo { background: var(--fill); color: var(--red); }
+.btn:active { opacity: .7; }
+.btn[disabled] { opacity: .5; pointer-events: none; }
+
+.switch { width: 51px; height: 31px; border-radius: 999px; background: var(--fill); position: relative; flex: none; transition: background .2s; cursor: pointer; }
+.switch i { position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.25); transition: left .2s; }
+.switch.on { background: var(--green); } .switch.on i { left: 22px; }
+
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; position: relative; font-size: 17px; background: var(--card); }
+.set-row + .set-row::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; height: .5px; background: var(--separator); }
+.set-val { color: var(--secondary); display: flex; align-items: center; gap: 6px; position: relative; }
+.set-val select {
+  appearance: none; -webkit-appearance: none; border: 0; background: none; outline: none;
+  color: var(--secondary); font-size: 17px; text-align: right; direction: rtl; padding-right: 2px; cursor: pointer;
+}
+.set-val select option { direction: ltr; color: initial; }
+
+/* Barra de pestañas flotante */
+.tabbar {
+  position: fixed; left: 16px; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 40; height: 64px;
+  max-width: 488px; margin: 0 auto;
+  background: var(--tabbar-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6);
+  border-radius: 999px; box-shadow: 0 8px 28px rgba(0,0,0,.18), inset 0 0 0 .5px rgba(255,255,255,.22);
+  display: flex; align-items: center; justify-content: space-around; padding: 0 6px;
+}
+.tab { border: 0; background: none; color: var(--secondary); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; font-weight: 500; width: 64px; padding: 0; }
+.tab.active { color: var(--blue); font-weight: 600; }
+
+/* Hojas */
+.scrim { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 70; display: none; }
+.scrim.open { display: block; }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; display: none;
+  max-width: 520px; margin: 0 auto; max-height: 88vh; overflow-y: auto;
+  background: var(--sheet); border-radius: 24px 24px 0 0;
+  padding: 8px 20px calc(26px + env(safe-area-inset-bottom));
+  box-shadow: 0 -10px 40px rgba(0,0,0,.25);
+}
+.sheet.open { display: block; animation: subir .28s cubic-bezier(.32,.72,.33,1); }
+@keyframes subir { from { transform: translateY(40%); opacity: .6; } }
+.grabber { width: 36px; height: 5px; border-radius: 3px; background: var(--tertiary); margin: 4px auto 16px; }
+.sheet .group { background: var(--sheetcell); }
+.sheet .set-row { background: var(--sheetcell); }
+.sheet .btn { margin-bottom: 10px; }
+.sheet-head { display: flex; gap: 16px; margin-bottom: 14px; }
+.sheet-head .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.sheet-title { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.sheet-meta { font-size: 14px; color: var(--secondary); }
+.sheet-status { font-size: 14px; display: flex; align-items: flex-start; gap: 6px; }
+.sheet-status .dot { margin-top: 5px; }
+.sinopsis { font-size: 14px; color: var(--secondary); line-height: 1.45; margin-bottom: 16px; }
+.accion-roja { text-align: center; color: var(--red); font-size: 17px; padding: 12px 0 2px; cursor: pointer; }
+.accion-azul { text-align: center; color: var(--blue); font-size: 17px; padding: 12px 0 2px; cursor: pointer; }
+
+/* Hoja de nota */
+.rate-q { font-size: 20px; font-weight: 700; text-align: center; margin: 6px 0 4px; }
+.rate-sub { font-size: 14px; color: var(--secondary); text-align: center; margin-bottom: 18px; }
+.rate-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 18px; }
+.rate-grid button { height: 52px; border-radius: 999px; border: 0; background: var(--fill); color: var(--label); font-size: 20px; font-weight: 600; cursor: pointer; }
+.rate-grid button.sel { background: var(--blue); color: #fff; transform: scale(1.06); }
+
+/* Confirmación (estilo hoja de acciones) */
+.conf-title { font-size: 17px; font-weight: 600; text-align: center; margin: 4px 0 6px; }
+.conf-msg { font-size: 14px; color: var(--secondary); text-align: center; margin-bottom: 16px; }
+
+/* Resultado de la ruleta */
+.pick { background: var(--card); border-radius: 20px; padding: 20px; margin-top: 4px; }
+.pick-n { font-size: 12px; color: var(--secondary); text-align: center; margin-top: 10px; }
+
+/* Avisos (toast) */
+#toasts { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: 0; right: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.toast {
+  background: var(--card); color: var(--label); border-radius: 999px; padding: 10px 18px;
+  font-size: 14px; font-weight: 600; box-shadow: 0 6px 24px rgba(0,0,0,.22);
+  display: flex; align-items: center; gap: 8px; animation: subir .25s;
+  max-width: 86%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* Pantalla de entrada (código + quién) */
+#setup { position: fixed; inset: 0; z-index: 90; background: var(--bg); display: none; flex-direction: column; align-items: center; justify-content: center; padding: 32px; text-align: center; max-width: 520px; margin: 0 auto; }
+#setup.open { display: flex; }
+#setup .logo { width: 96px; height: 96px; border-radius: 24px; margin-bottom: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+#setup h1 { font-size: 28px; font-weight: 700; margin-bottom: 6px; }
+#setup p { font-size: 15px; color: var(--secondary); margin-bottom: 22px; }
+#setup input {
+  width: 100%; max-width: 300px; height: 50px; border-radius: 14px; border: 0; outline: none;
+  background: var(--card); color: var(--label); font-size: 20px; text-align: center; margin-bottom: 14px;
+  box-shadow: inset 0 0 0 .5px var(--separator);
+}
+#setup .btn { max-width: 300px; }
+#setup .err { color: var(--red); font-size: 14px; min-height: 20px; margin-top: 10px; }
+.quien-btns { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 300px; }
+
+/* Carga y estados vacíos */
+#cargando { position: fixed; inset: 0; z-index: 95; background: var(--bg); display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; color: var(--secondary); max-width: 520px; margin: 0 auto; }
+#cargando.open { display: flex; }
+.spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--fill); border-top-color: var(--blue); animation: girar .8s linear infinite; }
+.vacio { text-align: center; color: var(--secondary); padding: 60px 30px; }
+.vacio .emoji { font-size: 52px; margin-bottom: 12px; }
+.vacio b { color: var(--label); display: block; font-size: 17px; margin-bottom: 6px; }
+
+/* Micro-interacciones (pulido) */
+.btn, .roundbtn, .schip, .chip, .check, .mcard, .row { transition: transform .12s ease, opacity .12s ease, background .15s ease; }
+.btn:active, .roundbtn:active, .schip:active { transform: scale(.96); }
+.mcard:active { transform: scale(.98); }
+.row:active { background: var(--fill); }
+.screen.active { animation: aparecer .22s ease; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.poster img, .mposter img { opacity: 0; transition: opacity .35s ease; }
+.poster img.ok, .mposter img.ok { opacity: 1; }
+
+/* Esqueletos de carga */
+.sk { position: relative; overflow: hidden; background: var(--fill); border-radius: 12px; }
+.sk::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent); animation: brillo 1.2s infinite; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sk::after {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent); } }
+@keyframes brillo { to { transform: translateX(100%); } }
+.sk-card { height: 290px; border-radius: 16px; }
+
+/* Banner y pantalla del Wrapped */
+.wrap-banner { margin: 14px 0 2px; padding: 16px; border-radius: 16px; color: #fff; cursor: pointer;
+  background: linear-gradient(120deg, #FF375F, #8E2DE2 55%, #5856D6); background-size: 200% 200%;
+  animation: regalo 6s ease infinite; box-shadow: 0 8px 24px rgba(142,45,226,.35); }
+@keyframes regalo { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.wrap-banner b { font-size: 17px; display: block; }
+.wrap-banner span { font-size: 13px; opacity: .85; }
+.wrapped { position: fixed; inset: 0; z-index: 60; display: none; color: #fff;
+  -webkit-user-select: none; user-select: none; }
+.wrapped.open { display: flex; }
+.w-slide { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 40px 28px calc(40px + env(safe-area-inset-bottom));
+  animation: wIn .45s cubic-bezier(.2,.8,.3,1); }
+@keyframes wIn { from { opacity: 0; transform: translateY(24px) scale(.97); } to { opacity: 1; transform: none; } }
+.w-emoji { font-size: 64px; margin-bottom: 18px; animation: wPop .6s cubic-bezier(.2,1.6,.4,1); }
+@keyframes wPop { from { transform: scale(0); } to { transform: scale(1); } }
+.w-big { font-size: 46px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin: 6px 0;
+  text-wrap: balance; }
+.w-t { font-size: 19px; font-weight: 600; opacity: .95; text-wrap: balance; }
+.w-s { font-size: 15px; opacity: .78; margin-top: 10px; line-height: 1.45; text-wrap: balance; }
+.w-dots { position: absolute; top: calc(14px + env(safe-area-inset-top)); left: 16px; right: 16px;
+  display: flex; gap: 5px; }
+.w-dots i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255,255,255,.3); }
+.w-dots i.on { background: #fff; }
+.w-cerrar { position: absolute; top: calc(30px + env(safe-area-inset-top)); right: 16px; width: 34px; height: 34px;
+  border-radius: 50%; background: rgba(255,255,255,.18); color: #fff; border: 0; font-size: 17px;
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.w-pie { position: absolute; bottom: calc(18px + env(safe-area-inset-bottom)); left: 0; right: 0;
+  text-align: center; font-size: 12px; opacity: .6; }
+.w-list { width: 100%; max-width: 330px; margin-top: 18px; text-align: left; }
+.w-item { display: flex; align-items: baseline; gap: 12px; padding: 9px 0;
+  border-bottom: 1px solid rgba(255,255,255,.18); animation: wIn .5s both; }
+.w-item:last-child { border-bottom: 0; }
+.w-item .n { font-size: 22px; font-weight: 800; opacity: .65; width: 22px; flex: none; }
+.w-item .tt { flex: 1; font-size: 16px; font-weight: 600; line-height: 1.25; }
+.w-item .st { font-size: 14px; font-weight: 700; flex: none; }
+.w-card { width: 100%; max-width: 330px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25);
+  border-radius: 20px; padding: 18px; text-align: left; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  animation: wIn .5s both; }
+.w-card h4 { font-size: 11px; letter-spacing: .14em; opacity: .75; margin-bottom: 10px; }
+.w-card .fila { display: flex; justify-content: space-between; align-items: baseline; padding: 5px 0; font-size: 14px; }
+.w-card .fila b { font-size: 15px; text-align: right; max-width: 60%; }
+.w-card .sello { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.22);
+  font-size: 12px; opacity: .75; display: flex; justify-content: space-between; }
+
+/* Tarjetas (Estrenos / Recomendadas) */
+.card-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.mcard { background: var(--card); border-radius: 16px; overflow: hidden; }
+.mcard .mposter { width: 100%; height: 200px; position: relative; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.92); font-size: 42px; font-weight: 700; }
+.mcard .mposter img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.mcard .pad { padding: 10px 12px 12px; }
+.mcard .r-title { white-space: normal; font-size: 15px; }
+.mcard .btn { height: 36px; font-size: 15px; margin-top: 10px; }
+.nota-prev { font-size: 12px; color: var(--secondary); margin-top: 3px; line-height: 1.4; }
+.nota-prev b { color: var(--blue); }
+
+/* Episodios */
+.season-chips { display: flex; gap: 8px; margin: 14px 2px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.schip { padding: 7px 14px; border-radius: 999px; background: var(--fill); font-size: 14px; font-weight: 600; flex: none; cursor: pointer; }
+.schip.sel { background: var(--blue); color: #fff; }
+.schip small { font-weight: 400; opacity: .75; }
+.check { width: 27px; height: 27px; border-radius: 50%; border: 1.8px solid var(--tertiary); flex: none;
+  display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; }
+.check.on { background: var(--blue); border-color: var(--blue); }
+
+/* Analítica */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 8px; }
+.tile { background: var(--sheetcell); border-radius: 14px; padding: 12px; }
+.tile .v { font-size: 22px; font-weight: 700; margin: 2px 0; }
+.tile .l, .tile .d { font-size: 11px; color: var(--secondary); }
+.bar-sec { margin-top: 18px; }
+.bar-sec h3 { font-size: 13px; color: var(--secondary); text-transform: uppercase; letter-spacing: .05em; font-weight: 500; margin-bottom: 8px; }
+.bar-row { display: flex; align-items: center; gap: 10px; padding: 3px 0; font-size: 13px; }
+.bar-row .lbl { width: 108px; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; color: var(--secondary); }
+.bar-row .track { flex: 1; height: 18px; border-radius: 5px; background: var(--fill); overflow: hidden; }
+.bar-row .track i { display: block; height: 100%; background: var(--blue); border-radius: 5px; }
+.bar-row .n { width: 26px; flex: none; font-weight: 600; }
+
+/* Resultados de búsqueda */
+#sheet-buscar .row:active { background: var(--fill); }
+.mini-btn { border: 0; border-radius: 999px; padding: 7px 14px; font-size: 14px; font-weight: 600; background: var(--blue); color: #fff; flex: none; cursor: pointer; }
+.mini-btn.gris { background: var(--fill); color: var(--secondary); }
+</style>
+</head>
+<body>
+
+<div id="cargando"><div class="spinner"></div><div id="cargando-txt">Cargando la lista…</div></div>
+
+<!-- Entrada: código y quién eres -->
+<div id="setup">
+  <img class="logo" src="icons/icon-192.png" alt="">
+  <h1>Watch list</h1>
+  <div id="paso-codigo">
+    <p>Escribe el código de la lista para entrar.</p>
+    <input id="in-codigo" type="text" autocomplete="off" autocapitalize="none" placeholder="Código">
+    <button class="btn primary" onclick="probarCodigo()">Entrar</button>
+  </div>
+  <div id="paso-quien" style="display:none">
+    <p>¿Quién eres?</p>
+    <div class="quien-btns" id="quien-btns"></div>
+  </div>
+  <div class="err" id="setup-err"></div>
+</div>
+
+<div id="app" style="display:none">
+
+  <!-- LISTA -->
+  <div class="screen active" id="s-lista">
+    <div class="nav">
+      <div class="large-title">Lista</div>
+      <div class="navbtns">
+      <button class="roundbtn" onclick="abrirAjustes()" title="Ajustes">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2.8"/><path d="M10 2.4v2m0 11.2v2M3.4 6.2l1.8 1m9.6 5.6 1.8 1M3.4 13.8l1.8-1m9.6-5.6 1.8-1"/></svg>
+      </button>
+      <button class="roundbtn" onclick="abrirAnalitica()" title="Analítica">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17V9M9 17V3M15 17v-6"/></svg>
+      </button>
+      <button class="roundbtn" id="btn-refresh" onclick="refrescar()" title="Actualizar">
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 10a7 7 0 1 1-2-4.9"/><path d="M15.5 1.5v4h-4" stroke-linejoin="round"/></svg>
+      </button></div>
+    </div>
+    <div class="search">
+      <svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="5.5"/><path d="m11.5 11.5 4 4" stroke-linecap="round"/></svg>
+      <input id="in-buscar" placeholder="Buscar o agregar título…" autocomplete="off">
+      <button class="limpiar" id="btn-limpiar" onclick="limpiarBusqueda()">✕</button>
+    </div>
+    <div class="segmented" id="seg-lista">
+      <button class="sel" data-f="todas">Todas</button>
+      <button data-f="Película">Películas</button>
+      <button data-f="Serie">Series</button>
+    </div>
+    <div id="wrap-banner"></div>
+    <div id="lista-secs"></div>
+  </div>
+
+  <!-- ESTRENOS -->
+  <div class="screen" id="s-estrenos">
+    <div class="nav"><div class="large-title">Estrenos</div></div>
+    <div class="segmented" id="seg-est">
+      <button class="sel" data-e="estrenos">Próximos</button>
+      <button data-e="recientes">Recientes</button>
+      <button data-e="recos">Para ustedes</button>
+    </div>
+    <div class="group"><div class="set-row">Incluir terror <span class="switch" id="sw-terror"><i></i></span></div></div>
+    <div id="est-zona" style="margin-top:14px"></div>
+  </div>
+
+  <!-- ELEGIR -->
+  <div class="screen" id="s-elegir">
+    <div class="nav"><div class="large-title">¿Qué vemos?</div></div>
+    <div class="group" style="margin-top:6px">
+      <div class="set-row">Tiempo que tenemos
+        <span class="set-val"><select id="f-tiempo">
+          <option value="0">Cualquiera</option><option value="60">1 h</option><option value="90">1 h 30</option>
+          <option value="120">2 h</option><option value="150">2 h 30</option><option value="180">3 h</option>
+        </select></span></div>
+      <div class="set-row">Qué
+        <span class="set-val"><select id="f-que">
+          <option value="">Cualquiera</option><option value="Película">Película</option><option value="Serie">Serie / episodio</option>
+        </select></span></div>
+      <div class="set-row">Género
+        <span class="set-val"><select id="f-genero"><option value="">Cualquiera</option></select></span></div>
+      <div class="set-row">Solo nuestras plataformas
+        <span class="switch" id="f-plat" onclick="this.classList.toggle('on')"><i></i></span></div>
+    </div>
+    <button class="btn primary" style="margin:16px 0" onclick="elegir()">🎲&nbsp; Elegir por nosotros</button>
+    <div id="pick-zona"></div>
+  </div>
+
+  <!-- EPISODIOS -->
+  <div class="screen" id="s-episodios">
+    <div class="nav"><div class="large-title">Episodios</div></div>
+    <div id="epi-zona" style="margin-top:4px"></div>
+  </div>
+
+  <!-- VISTOS -->
+  <div class="screen" id="s-vistos">
+    <div class="nav"><div class="large-title">Vistos</div></div>
+    <div id="vistos-secs" style="margin-top:4px"></div>
+  </div>
+
+  <!-- PESTAÑAS -->
+  <nav class="tabbar">
+    <button class="tab active" data-s="s-lista" onclick="tab(this)">
+      <svg width="25" height="25" viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="4" cy="6.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="12.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="18.5" r="1.4" fill="currentColor" stroke="none"/><path d="M9 6.5h12M9 12.5h12M9 18.5h12"/></svg>
+      Lista</button>
+    <button class="tab" data-s="s-estrenos" onclick="tab(this)">
+      <svg width="25" height="25" viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 9a2.5 2.5 0 0 0 0 7v3.5h19V16a2.5 2.5 0 0 1 0-7V5.5H3Z"/><path d="M15 6v2.6M15 11.2v2.6M15 16.4V19" stroke-linecap="round"/></svg>
+      Estrenos</button>
+    <button class="tab" data-s="s-elegir" onclick="tab(this)">
+      <svg width="25" height="25" viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="18" height="18" rx="4.5"/><circle cx="8.6" cy="8.6" r="1.5" fill="currentColor" stroke="none"/><circle cx="16.4" cy="8.6" r="1.5" fill="currentColor" stroke="none"/><circle cx="12.5" cy="12.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="8.6" cy="16.4" r="1.5" fill="currentColor" stroke="none"/><circle cx="16.4" cy="16.4" r="1.5" fill="currentColor" stroke="none"/></svg>
+      Elegir</button>
+    <button class="tab" data-s="s-episodios" onclick="tab(this)">
+      <svg width="25" height="25" viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="19" height="13" rx="2.5"/><path d="M9 22h7"/></svg>
+      Episodios</button>
+    <button class="tab" data-s="s-vistos" onclick="tab(this)">
+      <svg width="25" height="25" viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12.5" cy="12.5" r="9.5"/><path d="m8.5 12.8 2.8 2.8 5.4-6"/></svg>
+      Vistos</button>
+  </nav>
+</div>
+
+<div class="scrim" id="scrim" onclick="cerrarHojas()"></div>
+<div class="sheet" id="sheet-detalle"></div>
+<div class="sheet" id="sheet-nota"></div>
+<div class="sheet" id="sheet-buscar"></div>
+<div class="sheet" id="sheet-confirm"></div>
+<div class="sheet" id="sheet-analitica" style="max-height:92vh"></div>
+<div class="sheet" id="sheet-ajustes"></div>
+<div class="wrapped" id="wrapped"></div>
+<div id="toasts"></div>
+
+<script>
+/* ================= Estado ================= */
+var ST = {
+  codigo: localStorage.getItem('wl_codigo') || '',
+  quien: localStorage.getItem('wl_quien'),          // índice en personas (texto) o null
+  datos: null,                                      // { lista, vistos, personas, plataformas, cines }
+  demo: /(\?|&)demo=1/.test(location.search),
+  filtro: 'todas', texto: ''
+};
+var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var MES_C = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+function $(id) { return document.getElementById(id); }
+
+/* ================= API ================= */
+function api(accion, datos) {
+  if (ST.demo) return apiDemo(accion, datos || {});
+  var cuerpo = Object.assign({ codigo: ST.codigo, accion: accion }, datos || {});
+  return fetch(WL_CONFIG.EXEC_URL, {
+    method: 'POST', redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // evita el preflight CORS
+    body: JSON.stringify(cuerpo)
+  }).then(function (r) { return r.text(); }).then(function (t) {
+    var out; try { out = JSON.parse(t); } catch (e) { throw new Error('Respuesta rara del servidor'); }
+    if (!out.ok) throw new Error(out.error || 'Error');
+    return out;
+  });
+}
+
+/* ================= Arranque ================= */
+function boot() {
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+  if (!ST.demo && (!WL_CONFIG.EXEC_URL || WL_CONFIG.EXEC_URL.indexOf('https://') !== 0)) {
+    $('setup').classList.add('open');
+    $('paso-codigo').style.display = 'none';
+    $('setup-err').textContent = 'Falta pegar la URL del servidor en config.js';
+    return;
+  }
+  if (ST.demo || ST.codigo) { entrar(); }
+  else { $('setup').classList.add('open'); }
+}
+function probarCodigo() {
+  ST.codigo = $('in-codigo').value.trim();
+  if (!ST.codigo) return;
+  entrar();
+}
+function entrar() {
+  $('setup-err').textContent = '';
+  $('cargando').classList.add('open');
+  api('cargar').then(function (out) {
+    ST.datos = out;
+    localStorage.setItem('wl_codigo', ST.codigo);
+    $('cargando').classList.remove('open');
+    if (ST.quien === null || ST.quien === undefined || !out.personas[Number(ST.quien)]) {
+      pedirQuien(out.personas);
+    } else { mostrarApp(); }
+  }).catch(function (err) {
+    $('cargando').classList.remove('open');
+    $('setup').classList.add('open');
+    $('paso-codigo').style.display = '';
+    localStorage.removeItem('wl_codigo');
+    $('setup-err').textContent = err.message === 'CODIGO' ? 'Código incorrecto, intenta de nuevo' : err.message;
+  });
+}
+function pedirQuien(personas) {
+  $('setup').classList.add('open');
+  $('paso-codigo').style.display = 'none';
+  $('paso-quien').style.display = '';
+  $('quien-btns').innerHTML = personas.map(function (n, i) {
+    return '<button class="btn primary" onclick="soyYo(' + i + ')">' + esc(n) + '</button>';
+  }).join('');
+}
+function soyYo(i) {
+  ST.quien = String(i);
+  localStorage.setItem('wl_quien', ST.quien);
+  mostrarApp();
+}
+function miNombre() { return ST.datos.personas[Number(ST.quien)] || ''; }
+function mostrarApp() {
+  $('setup').classList.remove('open');
+  $('app').style.display = '';
+  iniciarEstrenos();
+  pintarTodo();
+  refrescarPush();
+}
+function refrescar() {
+  $('btn-refresh').classList.add('girando');
+  api('cargar').then(function (out) { ST.datos = out; pintarTodo(); })
+    .catch(function (err) { toast('⚠️ ' + err.message); })
+    .finally(function () { $('btn-refresh').classList.remove('girando'); });
+}
+function pintarTodo() { pintarLista(); pintarVistos(); pintarGeneros(); }
+
+function vibrar() { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) { } }
+
+/* ================= Utilidades de interfaz ================= */
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+var GRADS = [['#5856D6','#2E2C8F'],['#b31217','#7a0c10'],['#136a8a','#267871'],['#141e30','#35577d'],['#0f2027','#2c5364'],['#8E2DE2','#4A00E0'],['#134e5e','#71b280'],['#42275a','#734b6d'],['#2193b0','#17657a'],['#5d4157','#a8caba']];
+function posterHTML(item, big) {
+  var h = 0, t = String(item.t || '');
+  for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0;
+  var g = GRADS[h % GRADS.length];
+  var img = item.poster ? '<img loading="lazy" src="https://image.tmdb.org/t/p/' + (big ? 'w342' : 'w154') + esc(item.poster) + '" onload="this.classList.add(\'ok\')" onerror="this.remove()" alt="">' : '';
+  return '<div class="poster' + (big ? ' big' : '') + '" style="background:linear-gradient(160deg,' + g[0] + ',' + g[1] + ')">' + esc(t.charAt(0).toUpperCase()) + img + '</div>';
+}
+function durTexto(min) {
+  min = Math.round(min || 0);
+  if (!min) return '';
+  var h = Math.floor(min / 60), m = min % 60;
+  return h ? h + ' h' + (m ? ' ' + String(m).padStart(2, '0') : '') : m + ' min';
+}
+function fechaCorta(iso) {
+  if (!iso) return '';
+  return Number(iso.substring(8, 10)) + ' ' + MESES[Number(iso.substring(5, 7)) - 1].substring(0, 3);
+}
+function toast(msg) {
+  var el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg;
+  $('toasts').appendChild(el);
+  setTimeout(function () { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; }, 2200);
+  setTimeout(function () { el.remove(); }, 2600);
+}
+function tab(btn) {
+  document.querySelectorAll('.tab').forEach(function (t) { t.classList.remove('active'); });
+  document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active'); });
+  btn.classList.add('active');
+  $(btn.dataset.s).classList.add('active');
+  window.scrollTo(0, 0);
+  if (btn.dataset.s === 's-estrenos' && !ST.estrenosInit) { ST.estrenosInit = true; cargarEstTab(); }
+  if (btn.dataset.s === 's-episodios') pintarEpisodios();
+}
+function abrirHoja(id) { $('scrim').classList.add('open'); $(id).classList.add('open'); }
+function cerrarHojas() {
+  document.querySelectorAll('.sheet').forEach(function (s) { s.classList.remove('open'); });
+  $('scrim').classList.remove('open');
+}
+/* Confirmación estilo iOS; devuelve una promesa que se resuelve en true/false */
+function confirmar(titulo, msg, textoOk, destructivo) {
+  return new Promise(function (res) {
+    $('sheet-confirm').innerHTML =
+      '<div class="grabber"></div><div class="conf-title">' + esc(titulo) + '</div>' +
+      '<div class="conf-msg">' + esc(msg) + '</div>' +
+      '<button class="btn ' + (destructivo ? 'rojo' : 'primary') + '" id="conf-ok">' + esc(textoOk) + '</button>' +
+      '<div class="accion-azul" id="conf-no">Cancelar</div>';
+    abrirHoja('sheet-confirm');
+    $('conf-ok').onclick = function () { cerrarHojas(); res(true); };
+    $('conf-no').onclick = function () { cerrarHojas(); res(false); };
+    $('scrim').onclick = function () { cerrarHojas(); res(false); $('scrim').onclick = cerrarHojas; };
+  });
+}
+
+/* ================= Lista ================= */
+function estadoInfo(it) {
+  var e = it.estado || '';
+  if (/cartelera/.test(e)) return { cls: 'c-orange', txt: e.replace('🎬 ', '').replace(' · ⏳ probablemente sale pronto', ' · sale pronto') };
+  if (/¡Se estrena hoy!/.test(e)) return { cls: 'c-blue', txt: '¡Se estrena hoy!' };
+  if (/^Próximo estreno/.test(e)) {
+    var dias = it.fecha ? Math.round((new Date(it.fecha) - new Date()) / 864e5) : null;
+    return { cls: 'c-blue', txt: 'Estreno ' + fechaCorta(it.fecha) + (dias > 0 ? ' · faltan ' + dias + ' días' : '') };
+  }
+  if (/^En emisión/.test(e)) return { cls: 'c-purple', txt: e };
+  if (/^Aún no sale/.test(e)) return { cls: 'c-gray', txt: 'Sin fecha anunciada' };
+  if (/^No encontrado/.test(e)) return { cls: 'c-gray', txt: 'No encontrado en TMDB' };
+  if (/^Cancelada/.test(e)) return { cls: 'c-gray', txt: 'Cancelada' };
+  var mias = (it.plat || []).filter(esMia);
+  if (mias.length) return { cls: 'c-green', txt: mias.join(' · ') };
+  if ((it.plat || []).length) return { cls: 'c-gray', txt: it.plat.join(' · ') };
+  if (it.alquiler) return { cls: 'c-gray', txt: 'Alquiler / compra' };
+  return { cls: 'c-gray', txt: 'Disponible' };
+}
+function esMia(p) {
+  return (ST.datos.plataformas || []).some(function (m) { return m.toLowerCase() === String(p).toLowerCase(); });
+}
+function enCine(it) { return /cartelera|Próximo estreno|estrena hoy/.test(it.estado || ''); }
+function filaLista(it, idx) {
+  var sub = [it.anio, it.cat === 'Serie' ? (it.ep ? 'Episodio ' + it.ep : 'Serie') : durTexto(it.dur), (it.gen || []).slice(0, 2).join(', ')]
+    .filter(Boolean).join(' · ');
+  var est = estadoInfo(it);
+  var extra = '';
+  if (it.cat === 'Serie' && it.liberados && it.vistosEp) {
+    var pct = Math.min(100, Math.round(it.vistosEp / it.liberados * 100));
+    extra = '<div class="progress"><i style="width:' + pct + '%"></i></div>';
+    est = { cls: 'c-gray', txt: it.vistosEp + '/' + it.liberados + (it.sigue ? ' · sigue: ' + it.sigue : ' · ✅ al día') };
+  }
+  return '<div class="row" onclick="abrirDetalle(' + idx + ')">' + posterHTML(it) +
+    '<div class="r-main"><div class="r-title">' + esc(it.t) + '</div>' +
+    '<div class="r-sub">' + esc(sub) + '</div>' +
+    '<div class="r-status ' + est.cls + '"><span class="dot"></span>' + esc(est.txt) + '</div>' + extra + '</div>' +
+    '<svg class="chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m1 1 6 6-6 6"/></svg></div>';
+}
+function pintarLista() {
+  pintarBannerWrapped();
+  var lista = ST.datos.lista;
+  var q = ST.texto.toLowerCase();
+  var vis = lista.map(function (it, i) { it._i = i; return it; }).filter(function (it) {
+    if (ST.filtro !== 'todas' && it.cat !== ST.filtro) return false;
+    if (q && it.t.toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+  var cine = vis.filter(enCine), casa = vis.filter(function (it) { return !enCine(it); });
+  var html = '';
+  function grupo(titulo, arr) {
+    if (!arr.length) return;
+    html += '<div class="section-h">' + titulo + '</div><div class="group">' +
+      arr.map(function (it) { return filaLista(it, it._i); }).join('') + '</div>';
+  }
+  grupo('En cines', cine);
+  grupo('En casa', casa);
+  if (q) {
+    html += '<div class="group" style="margin-top:14px"><div class="row" onclick="buscarTMDB()">' +
+      '<div class="poster" style="background:var(--fill);color:var(--blue);font-size:26px">＋</div>' +
+      '<div class="r-main"><div class="r-title" style="color:var(--blue)">Agregar “' + esc(ST.texto) + '”</div>' +
+      '<div class="r-sub">Buscar en TMDB y sumarlo a la lista</div></div></div></div>';
+  }
+  if (!html) html = '<div class="vacio"><div class="emoji">🎬</div><b>Nada por aquí</b>Escribe arriba para agregar el primer título.</div>';
+  $('lista-secs').innerHTML = html;
+}
+
+/* --- Detalle de un título --- */
+function abrirDetalle(idx) {
+  var it = ST.datos.lista[idx];
+  var est = estadoInfo(it);
+  var plat = (it.plat || []).map(function (p) { return (esMia(p) ? '✅ ' : '') + p; }).join(' · ');
+  var html = '<div class="grabber"></div><div class="sheet-head">' + posterHTML(it, true) +
+    '<div class="info"><div class="sheet-title">' + esc(it.t) + '</div>' +
+    '<div class="sheet-meta">' + esc([it.anio, it.cat === 'Serie' ? 'Serie' : durTexto(it.dur), (it.gen || []).join(', ')].filter(Boolean).join(' · ')) + '</div>' +
+    (it.punt ? '<div class="sheet-meta">⭐ ' + it.punt.toFixed(1) + ' en TMDB' + (it.propuso ? ' · propuesta por ' + esc(it.propuso) : '') + '</div>' : '') +
+    '<div class="sheet-status ' + est.cls + '"><span class="dot"></span><span>' + esc(est.txt) + '</span></div>' +
+    (plat ? '<div class="sheet-meta">📺 ' + esc(plat) + '</div>' : '') +
+    '</div></div>' +
+    (it.sinop ? '<div class="sinopsis">' + esc(it.sinop) + '</div>' : '') +
+    '<button class="btn primary" onclick="marcarVisto(' + idx + ')">✓&nbsp; Ya la vimos</button>' +
+    (it.trailer ? '<button class="btn gray" onclick="window.open(\'' + esc(it.trailer) + '\')">▶&nbsp; Ver tráiler</button>' : '');
+  if (enCine(it)) {
+    html += '<div class="group" style="margin-top:6px">' + (ST.datos.cines || []).map(function (c) {
+      return '<div class="set-row" onclick="window.open(\'' + esc(c.url) + '\')">🎟️&nbsp; Reservar en ' + esc(c.nombre) +
+        '<svg class="chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m1 1 6 6-6 6"/></svg></div>';
+    }).join('') + '</div>';
+  }
+  html += '<div class="accion-roja" onclick="quitar(' + idx + ')">Quitar de la lista</div>';
+  $('sheet-detalle').innerHTML = html;
+  abrirHoja('sheet-detalle');
+}
+function marcarVisto(idx) {
+  var it = ST.datos.lista[idx];
+  confirmar('¿Ya la vieron?', '“' + it.t + '” pasa a Vistos y podrán calificarla.', 'Sí, ya la vimos').then(function (si) {
+    if (!si) return;
+    cerrarHojas();
+    api('visto', { ref: it.ref, t: it.t }).then(function (out) {
+      ST.datos.lista.splice(idx, 1);
+      ST.datos.vistos.unshift({ t: it.t, cat: it.cat, ref: it.ref, fecha: out.fecha, veces: 1, notas: {}, poster: it.poster, punt: it.punt });
+      pintarLista(); pintarVistos();
+      toast('✓ ' + it.t + ' → Vistos');
+      var v = ST.datos.vistos[0];
+      abrirNota(0);   // de una vez pide la nota
+    }).catch(function (err) { toast('⚠️ ' + err.message); });
+  });
+}
+function quitar(idx) {
+  var it = ST.datos.lista[idx];
+  confirmar('¿Quitar de la lista?', '“' + it.t + '” se borra de la lista (no de Vistos).', 'Quitar', true).then(function (si) {
+    if (!si) return;
+    cerrarHojas();
+    api('quitar', { ref: it.ref, t: it.t }).then(function () {
+      ST.datos.lista.splice(idx, 1); pintarLista(); toast('Quitada de la lista');
+    }).catch(function (err) { toast('⚠️ ' + err.message); });
+  });
+}
+
+/* --- Buscar y agregar --- */
+var tBusq = null;
+$('in-buscar').addEventListener('input', function () {
+  ST.texto = this.value.trim();
+  $('btn-limpiar').style.display = ST.texto ? 'block' : 'none';
+  pintarLista();
+});
+function limpiarBusqueda() { $('in-buscar').value = ''; ST.texto = ''; $('btn-limpiar').style.display = 'none'; pintarLista(); }
+function buscarTMDB() {
+  var texto = ST.texto;
+  $('sheet-buscar').innerHTML = '<div class="grabber"></div><div class="conf-title">Resultados para “' + esc(texto) + '”</div>' +
+    '<div style="display:flex;justify-content:center;padding:26px"><div class="spinner"></div></div>';
+  abrirHoja('sheet-buscar');
+  api('buscar', { texto: texto }).then(function (out) {
+    var items = out.items || [];
+    var html = '<div class="grabber"></div><div class="conf-title">Resultados para “' + esc(texto) + '”</div><div class="group" style="margin-top:12px">';
+    if (!items.length) html += '<div class="set-row" style="justify-content:center;color:var(--secondary)">Nada en TMDB con ese nombre</div>';
+    html += items.map(function (it, i) {
+      var btn = it.visto ? '<button class="mini-btn gris">Ya la vimos</button>' :
+        it.enLista ? '<button class="mini-btn gris">Ya está</button>' :
+        '<button class="mini-btn" onclick="agregar(' + i + ', this)">Añadir</button>';
+      var img = it.poster ? '<img loading="lazy" src="' + esc(it.poster) + '" onerror="this.remove()">' : '';
+      return '<div class="row" style="cursor:default"><div class="poster" style="background:var(--fill)">' + img + '</div>' +
+        '<div class="r-main"><div class="r-title">' + esc(it.label.split(' · ')[0]) + '</div>' +
+        '<div class="r-sub">' + esc(it.tipo + (it.anio ? ' · ' + it.anio : '')) + '</div></div>' + btn + '</div>';
+    }).join('');
+    html += '</div><div class="accion-azul" onclick="agregarTalCual()">Agregar “' + esc(texto) + '” tal cual</div>';
+    $('sheet-buscar').innerHTML = html;
+    ST.resultados = items; ST.textoBusq = texto;
+  }).catch(function (err) {
+    $('sheet-buscar').innerHTML = '<div class="grabber"></div><div class="conf-msg" style="padding:20px 0">⚠️ ' + esc(err.message) + '</div>';
+  });
+}
+function agregar(i, btn) {
+  var it = ST.resultados[i];
+  btn.textContent = '…'; btn.disabled = true;
+  api('agregar', { t: it.t, ref: it.ref, quien: miNombre() }).then(function (out) {
+    btn.textContent = '✓'; btn.classList.add('gris');
+    toast('＋ ' + it.t + ' agregada');
+    limpiarBusqueda();
+    refrescar(); cerrarHojas();
+  }).catch(function (err) { btn.textContent = 'Añadir'; btn.disabled = false; toast('⚠️ ' + err.message); });
+}
+function agregarTalCual() {
+  var texto = ST.textoBusq;
+  cerrarHojas();
+  api('agregar', { t: texto, ref: '', quien: miNombre() }).then(function () {
+    toast('＋ ' + texto + ' agregada'); limpiarBusqueda(); refrescar();
+  }).catch(function (err) { toast('⚠️ ' + err.message); });
+}
+document.querySelectorAll('#seg-lista button').forEach(function (b) {
+  b.onclick = function () {
+    document.querySelectorAll('#seg-lista button').forEach(function (x) { x.classList.remove('sel'); });
+    b.classList.add('sel'); ST.filtro = b.dataset.f; pintarLista();
+  };
+});
+
+/* ================= Vistos ================= */
+function pintarVistos() {
+  var vs = ST.datos.vistos.slice().sort(function (a, b) { return (b.fecha || '') < (a.fecha || '') ? -1 : 1; });
+  var html = '', mesAct = '';
+  vs.forEach(function (v, i) {
+    var mes = v.fecha ? MES_C[Number(v.fecha.substring(5, 7)) - 1] + (v.fecha.substring(0, 4) !== String(new Date().getFullYear()) ? ' ' + v.fecha.substring(0, 4) : '') : 'Sin fecha';
+    if (mes !== mesAct) {
+      if (mesAct) html += '</div>';
+      html += '<div class="section-h">' + mes + '</div><div class="group">';
+      mesAct = mes;
+    }
+    var chips = ST.datos.personas.map(function (n, pi) {
+      var nota = (v.notas || {})[n];
+      if (nota) return '<span class="chip"><b>' + esc(n.charAt(0)) + '</b> ' + nota + '</span>';
+      return '<span class="chip pend">' + (Number(ST.quien) === pi ? 'Califícala' : esc(n.charAt(0)) + ' –') + '</span>';
+    }).join('');
+    html += '<div class="row" onclick="abrirNota(' + i + ')">' + posterHTML(v) +
+      '<div class="r-main"><div class="r-title">' + esc(v.t) + '</div>' +
+      '<div class="r-sub">Vista el ' + fechaCorta(v.fecha) + (v.veces > 1 ? ' · ↩ ' + v.veces + ' veces' : '') + '</div></div>' +
+      '<div class="chips">' + chips + '</div></div>';
+    v._i = i;
+  });
+  if (mesAct) html += '</div>';
+  if (!html) html = '<div class="vacio"><div class="emoji">🍿</div><b>Todavía nada</b>Cuando marquen algo como visto, aparece aquí para calificarlo.</div>';
+  ST.vistosOrden = vs;
+  $('vistos-secs').innerHTML = html;
+}
+/** Hoja de calificación genérica (sirve para Vistos y para episodios). */
+function hojaNota(op) {
+  var yo = miNombre();
+  var html = '<div class="grabber"></div><div class="rate-q">¿Qué nota le das, ' + esc(yo) + '?</div>' +
+    '<div class="rate-sub">' + esc(op.sub) + '</div><div class="rate-grid" id="rate-grid">';
+  for (var n = 1; n <= 10; n++) html += '<button class="' + (n === op.actual ? 'sel' : '') + '" data-v="' + n + '">' + n + '</button>';
+  html += '</div><button class="btn primary" id="btn-nota" ' + (op.actual ? '' : 'disabled') + '>Guardar nota</button>' + (op.extra || '');
+  $('sheet-nota').innerHTML = html;
+  abrirHoja('sheet-nota');
+  var sel = op.actual || 0;
+  document.querySelectorAll('#rate-grid button').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('#rate-grid button').forEach(function (x) { x.classList.remove('sel'); });
+      b.classList.add('sel'); sel = Number(b.dataset.v);
+      $('btn-nota').disabled = false;
+    };
+  });
+  $('btn-nota').onclick = function () {
+    if (!sel) return;
+    this.textContent = 'Guardando…';
+    api('nota', { clave: op.clave, p: Number(ST.quien), valor: sel }).then(function () {
+      cerrarHojas(); op.alGuardar(sel);
+    }).catch(function (err) { $('btn-nota').textContent = 'Guardar nota'; toast('⚠️ ' + err.message); });
+  };
+}
+function abrirNota(i) {
+  var v = ST.vistosOrden ? ST.vistosOrden[i] : ST.datos.vistos[i];
+  if (!v) return;
+  var yo = miNombre();
+  hojaNota({
+    sub: v.t + ' · vista el ' + fechaCorta(v.fecha),
+    actual: (v.notas || {})[yo] || 0,
+    clave: 'v|' + (v.ref || v.t),
+    extra: '<div class="accion-azul" onclick="volverAVer(' + i + ')">↩&nbsp; Volver a ver (regresa a la lista)</div>',
+    alGuardar: function (sel) { v.notas = v.notas || {}; v.notas[yo] = sel; pintarVistos(); toast('⭐ ' + sel + ' para ' + v.t); }
+  });
+}
+function volverAVer(i) {
+  var v = ST.vistosOrden[i];
+  confirmar('¿Volver a verla?', '“' + v.t + '” regresa a la lista de pendientes.', '↩ Volver a ver').then(function (si) {
+    if (!si) return;
+    cerrarHojas();
+    api('volver', { ref: v.ref, t: v.t }).then(function () {
+      toast('↩ ' + v.t + ' de vuelta en la lista'); refrescar();
+    }).catch(function (err) { toast('⚠️ ' + err.message); });
+  });
+}
+
+/* ================= ¿Qué vemos? ================= */
+function pintarGeneros() {
+  var gs = {};
+  ST.datos.lista.forEach(function (it) { (it.gen || []).forEach(function (g) { gs[g] = 1; }); });
+  $('f-genero').innerHTML = '<option value="">Cualquiera</option>' +
+    Object.keys(gs).sort().map(function (g) { return '<option>' + esc(g) + '</option>'; }).join('');
+}
+function veible(it) {
+  var e = it.estado || '';
+  return !(/^Próximo|^Aún no sale|^No encontrado|^Cancelada|estrena hoy/.test(e));
+}
+function elegir() {
+  var t = Number($('f-tiempo').value), que = $('f-que').value, gen = $('f-genero').value;
+  var soloMias = $('f-plat').classList.contains('on');
+  var cands = ST.datos.lista.filter(function (it) {
+    if (it.cat !== 'Película' && it.cat !== 'Serie') return false;
+    if (!veible(it)) return false;
+    if (que && it.cat !== que) return false;
+    if (gen && (it.gen || []).indexOf(gen) < 0) return false;
+    if (soloMias && !(it.plat || []).some(esMia)) return false;
+    if (t) {
+      var dur = it.cat === 'Película' ? it.dur : it.epDur;   // serie: que quepa un episodio
+      if (dur && dur > t) return false;
+    }
+    return true;
+  });
+  var ultima = localStorage.getItem('wl_ruleta');
+  var pool = cands.length > 1 ? cands.filter(function (it) { return (it.ref || it.t) !== ultima; }) : cands;
+  if (!pool.length) {
+    $('pick-zona').innerHTML = '<div class="vacio" style="padding:30px"><div class="emoji">😕</div><b>Nada cumple esos filtros</b>Prueba con menos filtros.</div>';
+    return;
+  }
+  var it = pool[Math.floor(Math.random() * pool.length)];
+  localStorage.setItem('wl_ruleta', it.ref || it.t);
+  var est = estadoInfo(it);
+  var sub = it.cat === 'Serie' ? (it.sigue ? 'Sigue: ' + it.sigue : 'Serie') + (it.epDur ? ' · ' + it.epDur + ' min por episodio' : '') :
+    [it.anio, durTexto(it.dur)].filter(Boolean).join(' · ');
+  $('pick-zona').innerHTML = '<div class="pick"><div class="sheet-head" style="margin-bottom:10px">' + posterHTML(it, true) +
+    '<div class="info" style="justify-content:center"><div class="sheet-title">👉 ' + esc(it.t) + '</div>' +
+    '<div class="sheet-meta">' + esc(sub) + (it.gen && it.gen.length ? ' · ' + esc(it.gen.slice(0, 2).join(', ')) : '') + '</div>' +
+    (it.punt ? '<div class="sheet-meta">⭐ ' + it.punt.toFixed(1) + ' en TMDB</div>' : '') +
+    '<div class="r-status ' + est.cls + '"><span class="dot"></span>' + esc(est.txt) + '</div></div></div>' +
+    (it.sinop ? '<div class="sinopsis" style="margin-bottom:12px">' + esc(it.sinop) + '</div>' : '') +
+    (it.trailer ? '<button class="btn primary" style="margin-bottom:10px" onclick="window.open(\'' + esc(it.trailer) + '\')">▶&nbsp; Ver tráiler</button>' : '') +
+    '<button class="btn gray" onclick="elegir()">🎲&nbsp; Otra opción</button>' +
+    '<div class="pick-n">Elegida entre ' + cands.length + (cands.length === 1 ? ' opción' : ' opciones') + '</div></div>';
+}
+
+/* ================= Estrenos / Recientes / Recomendadas ================= */
+ST.estSeg = 'estrenos'; ST.cache = {}; ST.estrenosInit = false;
+function terrorOn() { return $('sw-terror').classList.contains('on'); }
+function iniciarEstrenos() {
+  if (localStorage.getItem('wl_terror') === '1') $('sw-terror').classList.add('on');
+  $('sw-terror').onclick = function () {
+    this.classList.toggle('on');
+    localStorage.setItem('wl_terror', terrorOn() ? '1' : '0');
+    ST.cache = {}; cargarEstTab();
+  };
+  document.querySelectorAll('#seg-est button').forEach(function (b) {
+    b.onclick = function () {
+      document.querySelectorAll('#seg-est button').forEach(function (x) { x.classList.remove('sel'); });
+      b.classList.add('sel'); ST.estSeg = b.dataset.e; cargarEstTab();
+    };
+  });
+}
+function cargarEstTab() {
+  var seg = ST.estSeg, k = seg + (terrorOn() ? '1' : '0');
+  if (ST.cache[k]) return pintarEst(ST.cache[k]);
+  $('est-zona').innerHTML = '<div class="card-grid"><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div></div>';
+  var orden = (seg === 'recos') ? api('recomendadas', { terror: terrorOn() }) : api('cartelera', { tipo: seg, terror: terrorOn() });
+  orden.then(function (out) { ST.cache[k] = out; if (ST.estSeg === seg) pintarEst(out); })
+    .catch(function (err) { $('est-zona').innerHTML = '<div class="vacio"><div class="emoji">⚠️</div><b>No se pudo cargar</b>' + esc(err.message) + '</div>'; });
+}
+function cardPoster(it) {
+  var h = 0, t = String(it.t || '');
+  for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0;
+  var g = GRADS[h % GRADS.length];
+  var img = it.poster ? '<img loading="lazy" src="https://image.tmdb.org/t/p/w342' + esc(it.poster) + '" onload="this.classList.add(\'ok\')" onerror="this.remove()" alt="">' : '';
+  return '<div class="mposter" style="background:linear-gradient(160deg,' + g[0] + ',' + g[1] + ')">' + esc(t.charAt(0).toUpperCase()) + img + '</div>';
+}
+function pintarEst(out) {
+  var seg = ST.estSeg, items = out.items || [];
+  var html = '';
+  if (seg === 'recos') {
+    if (out.segun && out.segun.length) html += '<div class="r-sub" style="margin:0 2px 10px;white-space:normal">Según lo que más les gustó: ' + esc(out.segun.join(', ')) + (out.estadoMl ? '<br>' + esc(out.estadoMl) : '') + '</div>';
+  }
+  if (!items.length) {
+    html += '<div class="vacio"><div class="emoji">' + (seg === 'recos' ? '💡' : '🍿') + '</div><b>Nada por ahora</b>' +
+      (seg === 'recos' ? 'Califiquen lo que vean y aquí aparecen sugerencias a su medida.' : 'No hay estrenos en este período.') + '</div>';
+  } else {
+    html += '<div class="card-grid">' + items.map(function (it, i) {
+      var sub;
+      if (seg === 'recos') {
+        sub = (it.losDos ? '<b>Los dos: ' + it.losDos.toFixed(1) + '</b> · ' : '') + '⭐ ' + it.punt +
+          (it.porque && it.porque.length ? '<br>Porque les gustó ' + esc(it.porque.join(', ')) : '') +
+          (it.razones && it.razones.length ? '<br>Les suele gustar: ' + esc(it.razones.join(', ')) : '');
+      } else {
+        var d = it.dias;
+        sub = it.fecha ? esc(fechaCorta(it.fecha)) + ' · ' + (seg === 'recientes'
+          ? (d === 0 ? 'hoy' : 'hace ' + (-d) + (d === -1 ? ' día' : ' días'))
+          : (d === 0 ? '¡hoy!' : 'faltan ' + d + (d === 1 ? ' día' : ' días'))) : 'Sin fecha';
+        if (it.punt) sub += '<br>⭐ ' + it.punt;
+      }
+      return '<div class="mcard">' + cardPoster(it) + '<div class="pad"><div class="r-title">' + esc(it.nombre || it.t) + '</div>' +
+        '<div class="nota-prev">' + sub + '</div>' +
+        '<button class="btn primary" onclick="anadirEst(' + i + ', this)">＋ Añadir</button></div></div>';
+    }).join('') + '</div>';
+    if (out.ocultas) html += '<div class="pick-n" style="margin-top:14px">' + out.ocultas + ' de terror ocultas (activa el interruptor para verlas)</div>';
+  }
+  $('est-zona').innerHTML = html;
+}
+function anadirEst(i, btn) {
+  var k = ST.estSeg + (terrorOn() ? '1' : '0');
+  var it = (ST.cache[k] || {}).items[i];
+  if (!it) return;
+  btn.textContent = '…'; btn.disabled = true;
+  vibrar();
+  api('agregar', { t: it.t, ref: it.ref, quien: miNombre() }).then(function () {
+    btn.textContent = '✓ En la lista'; btn.classList.remove('primary'); btn.classList.add('gray');
+    toast('＋ ' + (it.nombre || it.t)); refrescar();
+  }).catch(function (err) {
+    btn.textContent = /^Ya /.test(err.message) ? err.message : '＋ Añadir';
+    btn.disabled = /^Ya /.test(err.message);
+    if (!/^Ya /.test(err.message)) toast('⚠️ ' + err.message);
+  });
+}
+
+/* ================= Episodios ================= */
+ST.epSerie = null; ST.epTemp = null; ST.epCache = {};
+function seriesConTemporadas() {
+  return ST.datos.lista.filter(function (it) { return it.cat === 'Serie' && /^tv:\d+$/.test(it.ref) && (it.temporadas || []).length; });
+}
+function pintarEpisodios() {
+  var series = seriesConTemporadas();
+  if (!series.length) {
+    $('epi-zona').innerHTML = '<div class="vacio"><div class="emoji">📺</div><b>No hay series en la lista</b>Agrega una serie en la pestaña Lista y aquí aparecen sus episodios.</div>';
+    return;
+  }
+  var it = series.find(function (x) { return x.ref === ST.epSerie; }) || series[0];
+  ST.epSerie = it.ref;
+  if (ST.epTemp === null || !it.temporadas.some(function (tt) { return tt.n === ST.epTemp; })) {
+    var m = String(it.sigue || '').match(/^T(\d+)/);
+    ST.epTemp = m ? Number(m[1]) : it.temporadas[0].n;
+  }
+  var html = '<div class="group"><div class="set-row"><b style="font-weight:600;overflow:hidden;text-overflow:ellipsis">Serie</b>' +
+    '<span class="set-val"><select id="sel-serie">' + series.map(function (x) {
+      return '<option value="' + esc(x.ref) + '"' + (x.ref === it.ref ? ' selected' : '') + '>' + esc(x.t) + '</option>';
+    }).join('') + '</select></span></div>' +
+    '<div class="set-row" style="display:block" id="epi-prog"></div></div>' +
+    '<div class="season-chips">' + it.temporadas.map(function (tt) {
+      return '<span class="schip' + (tt.n === ST.epTemp ? ' sel' : '') + '" onclick="elegirTemp(' + tt.n + ')">T' + tt.n + ' <small>' + tt.eps + ' ep</small></span>';
+    }).join('') + '</div>' +
+    '<div id="eps-zona"><div class="group" style="padding:12px">' +
+    '<div class="sk" style="height:52px;margin-bottom:10px"></div><div class="sk" style="height:52px;margin-bottom:10px"></div><div class="sk" style="height:52px"></div></div></div>';
+  $('epi-zona').innerHTML = html;
+  pintarProgresoEpi(it);
+  $('sel-serie').onchange = function () { ST.epSerie = this.value; ST.epTemp = null; pintarEpisodios(); };
+  cargarTemporada();
+}
+function pintarProgresoEpi(it) {
+  var tot = it.liberados || 0, v = it.vistosEp || 0;
+  var pct = tot ? Math.min(100, Math.round(v / tot * 100)) : 0;
+  $('epi-prog').innerHTML = '<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--secondary);margin-bottom:6px">' +
+    '<span>' + v + ' de ' + (tot || '?') + ' episodios' + (it.sigue ? ' · sigue: ' + esc(it.sigue) : '') + '</span><span>' + pct + ' %</span></div>' +
+    '<div class="progress"><i style="width:' + pct + '%"></i></div>';
+}
+function elegirTemp(n) { ST.epTemp = n; pintarEpisodios(); }
+function cargarTemporada() {
+  var ref = ST.epSerie, t = ST.epTemp, k = ref + ':' + t;
+  var pinta = function (eps) { if (ST.epSerie === ref && ST.epTemp === t) pintarEps(eps); };
+  if (ST.epCache[k]) return pinta(ST.epCache[k]);
+  api('temporada', { ref: ref, t: t }).then(function (out) { ST.epCache[k] = out.eps || []; pinta(ST.epCache[k]); })
+    .catch(function (err) { $('eps-zona').innerHTML = '<div class="vacio"><div class="emoji">⚠️</div>' + esc(err.message) + '</div>'; });
+}
+function pintarEps(eps) {
+  var yo = miNombre();
+  var html = '<div class="group">' + eps.map(function (ep, i) {
+    var marca = ep.salio
+      ? '<span class="check' + (ep.visto ? ' on' : '') + '" onclick="toggleEp(' + i + ', event)">' +
+        (ep.visto ? '<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 7.5 3 3L11.5 4"/></svg>' : '') + '</span>'
+      : '<span class="check" style="border-style:dashed;cursor:default"></span>';
+    var sub = [ep.fecha ? fechaCorta(ep.fecha) : 'sin fecha', ep.min ? ep.min + ' min' : '', ep.punt ? '⭐ ' + ep.punt : ''].filter(Boolean).join(' · ');
+    var chip = '';
+    if (ep.visto) {
+      var nota = (ep.notas || {})[yo];
+      chip = '<span class="chip' + (nota ? '' : ' pend') + '" onclick="notaEp(' + i + ', event)">' + (nota ? '<b>' + esc(yo.charAt(0)) + '</b> ' + nota : 'Nota') + '</span>';
+    }
+    return '<div class="row" style="cursor:default' + (ep.salio ? '' : ';opacity:.45') + '">' + marca +
+      '<div class="r-main" style="margin-left:4px"><div class="r-title" style="font-weight:500">' + ep.e + '. ' + esc(ep.nombre || 'Episodio ' + ep.e) + '</div>' +
+      '<div class="r-sub">' + esc(sub) + '</div></div>' + chip + '</div>';
+  }).join('') + '</div>';
+  if (eps.some(function (ep) { return ep.salio && !ep.visto; })) {
+    html += '<button class="btn gray" style="margin-top:14px" onclick="marcarTemp(this)">✓&nbsp; Marcar toda la T' + ST.epTemp + ' como vista</button>';
+  }
+  $('eps-zona').innerHTML = html;
+}
+function itemSerieActual() { return ST.datos.lista.find(function (x) { return x.ref === ST.epSerie; }); }
+function toggleEp(i, ev) {
+  if (ev) ev.stopPropagation();
+  var eps = ST.epCache[ST.epSerie + ':' + ST.epTemp];
+  var ep = eps[i];
+  var key = ST.epSerie + ':s' + ST.epTemp + 'e' + ep.e;
+  ep.visto = !ep.visto;
+  pintarEps(eps);
+  vibrar();
+  api('epVisto', { key: key, visto: ep.visto, nombre: ep.nombre, fecha: ep.fecha, min: ep.min }).then(function (out) {
+    var it = itemSerieActual();
+    if (it) { it.vistosEp = out.vistosEp; it.sigue = ''; pintarProgresoEpi(it); pintarLista(); }
+  }).catch(function (err) { ep.visto = !ep.visto; pintarEps(eps); toast('⚠️ ' + err.message); });
+}
+function notaEp(i, ev) {
+  if (ev) ev.stopPropagation();
+  var eps = ST.epCache[ST.epSerie + ':' + ST.epTemp];
+  var ep = eps[i];
+  var key = ST.epSerie + ':s' + ST.epTemp + 'e' + ep.e;
+  var yo = miNombre();
+  hojaNota({
+    sub: 'T' + ST.epTemp + 'E' + ep.e + (ep.nombre ? ' · ' + ep.nombre : ''),
+    actual: (ep.notas || {})[yo] || 0,
+    clave: 'e|' + key,
+    alGuardar: function (sel) { ep.notas = ep.notas || {}; ep.notas[yo] = sel; pintarEps(eps); toast('⭐ ' + sel); }
+  });
+}
+function marcarTemp(btn) {
+  var eps = ST.epCache[ST.epSerie + ':' + ST.epTemp];
+  var faltan = eps.filter(function (ep) { return ep.salio && !ep.visto; });
+  btn.textContent = 'Guardando…'; btn.disabled = true;
+  api('epTemp', { ref: ST.epSerie, t: ST.epTemp, eps: faltan.map(function (ep) { return { e: ep.e, nombre: ep.nombre, fecha: ep.fecha, min: ep.min }; }) })
+    .then(function (out) {
+      faltan.forEach(function (ep) { ep.visto = true; });
+      var it = itemSerieActual();
+      if (it) { it.vistosEp = out.vistosEp; it.sigue = ''; pintarProgresoEpi(it); pintarLista(); }
+      pintarEps(eps);
+      toast('✓ T' + ST.epTemp + ' completa');
+    }).catch(function (err) { btn.textContent = '✓ Marcar toda la temporada'; btn.disabled = false; toast('⚠️ ' + err.message); });
+}
+
+/* ================= Analítica ================= */
+function abrirAnalitica() {
+  var d = ST.datos, lista = d.lista, vistos = d.vistos;
+  var pelis = lista.filter(function (x) { return x.cat === 'Película'; }).length;
+  var series = lista.filter(function (x) { return x.cat === 'Serie'; }).length;
+  var minPorVer = lista.reduce(function (a, x) { return a + (x.min || 0); }, 0);
+  var minVistos = vistos.reduce(function (a, x) { return a + (x.min || 0) * (x.veces || 1); }, 0);
+  var proximos = lista.filter(enCine).length;
+  var yo = miNombre();
+  function prom(nombre) {
+    var v = vistos.map(function (x) { return (x.notas || {})[nombre]; }).filter(function (n) { return n >= 1; });
+    return v.length ? (v.reduce(function (a, b) { return a + b; }, 0) / v.length).toFixed(1) : '–';
+  }
+  var ambos = vistos.filter(function (x) { return Object.keys(x.notas || {}).length >= 2; });
+  var acuerdo = ambos.filter(function (x) {
+    var v = Object.keys(x.notas).map(function (k) { return x.notas[k]; });
+    return Math.max.apply(null, v) - Math.min.apply(null, v) <= 1;
+  }).length;
+
+  function cuenta(pares) {   // pares: [[etiqueta]...] → barras ordenadas
+    var c = {};
+    pares.forEach(function (k) { if (k) c[k] = (c[k] || 0) + 1; });
+    return Object.keys(c).sort(function (a, b) { return c[b] - c[a]; }).slice(0, 6).map(function (k) { return [k, c[k]]; });
+  }
+  function barras(titulo, filas) {
+    if (!filas.length) return '';
+    var max = filas[0][1];
+    return '<div class="bar-sec"><h3>' + titulo + '</h3>' + filas.map(function (f) {
+      return '<div class="bar-row"><span class="lbl">' + esc(f[0]) + '</span><span class="track"><i style="width:' + Math.round(f[1] / max * 100) + '%"></i></span><span class="n">' + f[1] + '</span></div>';
+    }).join('') + '</div>';
+  }
+  var generos = [], decadas = [], plats = [], propone = [], meses = [];
+  lista.concat(vistos).forEach(function (x) {
+    (x.gen || []).forEach(function (g) { generos.push(g); });
+    if (x.anio) decadas.push(Math.floor(Number(x.anio) / 10) * 10 + 's');
+  });
+  lista.forEach(function (x) { (x.plat || []).forEach(function (pp) { plats.push(pp); }); if (x.propuso) propone.push(x.propuso); });
+  vistos.forEach(function (x) { if (x.fecha) meses.push(MES_C[Number(x.fecha.substring(5, 7)) - 1].substring(0, 3) + ' ' + x.fecha.substring(2, 4)); });
+
+  var html = '<div class="grabber"></div><div class="conf-title" style="font-size:20px;margin-bottom:14px">📊 Nuestra analítica</div>' +
+    '<div class="tiles">' +
+    '<div class="tile"><div class="l">Por ver</div><div class="v">' + lista.length + '</div><div class="d">' + pelis + (pelis === 1 ? ' película' : ' películas') + ' · ' + series + (series === 1 ? ' serie' : ' series') + '</div></div>' +
+    '<div class="tile"><div class="l">Horas para verlo todo</div><div class="v">' + Math.round(minPorVer / 60) + ' h</div><div class="d">≈ ' + (minPorVer / 60 / 24).toFixed(1) + ' días seguidos</div></div>' +
+    '<div class="tile"><div class="l">Ya vistos</div><div class="v">' + vistos.length + '</div><div class="d">' + Math.round(minVistos / 60) + ' h frente a la pantalla</div></div>' +
+    '<div class="tile"><div class="l">En cines / por estrenar</div><div class="v">' + proximos + '</div><div class="d">de nuestra lista</div></div>' +
+    d.personas.map(function (n) {
+      return '<div class="tile"><div class="l">Promedio de ' + esc(n) + (n === yo ? ' (tú)' : '') + '</div><div class="v">⭐ ' + prom(n) + '</div><div class="d">en lo calificado</div></div>';
+    }).join('') +
+    '<div class="tile"><div class="l">Coinciden (±1 punto)</div><div class="v">' + (ambos.length ? acuerdo + ' de ' + ambos.length : '–') + '</div><div class="d">de lo que ambos calificaron</div></div>' +
+    '</div>' +
+    barras('Géneros favoritos', cuenta(generos)) +
+    barras('Por década', cuenta(decadas)) +
+    barras('Dónde está lo pendiente', cuenta(plats)) +
+    barras('Quién propone', cuenta(propone)) +
+    barras('Vistos por mes', cuenta(meses)) +
+    '<div class="pick-n" style="margin-top:16px">La analítica completa (con el modelo de gustos) vive en la hoja de cálculo.</div>';
+  $('sheet-analitica').innerHTML = html;
+  abrirHoja('sheet-analitica');
+}
+
+/* ================= Ajustes (quién soy + notificaciones) ================= */
+function abrirAjustes() {
+  var yo = Number(ST.quien);
+  var html = '<div class="grabber"></div><div class="conf-title" style="font-size:20px;margin-bottom:14px">Ajustes</div>' +
+    '<div class="group"><div class="set-row">¿Quién usa este celular?<span style="display:flex;gap:8px">' +
+    ST.datos.personas.map(function (n, i) {
+      return '<button class="schip' + (i === yo ? ' sel' : '') + '" onclick="cambiarQuien(' + i + ')">' + esc(n) + '</button>';
+    }).join('') + '</span></div>' +
+    '<div class="set-row">Notificaciones en este celular <span class="switch" id="sw-push"><i></i></span></div></div>' +
+    '<div class="pick-n" style="margin:10px 2px 0;text-align:left">Con las notificaciones encendidas les avisa aquí cuando algo pase a Vistos (para calificarlo), cuando algo llegue a sus plataformas o al cine, y un dato curioso los viernes. ' +
+    (ST.demo ? 'En modo demo está apagado.' : '') + '</div>';
+  $('sheet-ajustes').innerHTML = html;
+  abrirHoja('sheet-ajustes');
+  var sw = $('sw-push');
+  if (pushActivo()) sw.classList.add('on');
+  sw.onclick = function () {
+    if (sw.classList.contains('on')) { sw.classList.remove('on'); desactivarPush(); }
+    else { activarPush(sw); }
+  };
+}
+function cambiarQuien(i) {
+  ST.quien = String(i);
+  localStorage.setItem('wl_quien', ST.quien);
+  cerrarHojas(); pintarTodo();
+  toast('Hola, ' + miNombre() + ' 👋');
+}
+
+/* ================= Notificaciones push (Firebase Cloud Messaging) ================= */
+var FB = { listo: null };
+function pushActivo() {
+  try {
+    return localStorage.getItem('wl_push') === '1' && 'Notification' in window && Notification.permission === 'granted';
+  } catch (e) { return false; }
+}
+function pushPosible() {
+  return !ST.demo && 'serviceWorker' in navigator && WL_CONFIG.FIREBASE && WL_CONFIG.FIREBASE.apiKey &&
+    WL_CONFIG.VAPID_KEY && ST.datos && ST.datos.push;
+}
+function cargarFirebase() {
+  if (FB.listo) return FB.listo;
+  FB.listo = new Promise(function (res, rej) {
+    var falta = 2;
+    ['firebase-app-compat.js', 'firebase-messaging-compat.js'].forEach(function (f) {
+      var sc = document.createElement('script');
+      sc.src = 'https://www.gstatic.com/firebasejs/10.12.2/' + f;
+      sc.onload = function () { if (!--falta) res(); };
+      sc.onerror = function () { rej(new Error('No se pudo cargar Firebase')); };
+      document.head.appendChild(sc);
+    });
+  }).then(function () {
+    if (!firebase.apps.length) firebase.initializeApp(WL_CONFIG.FIREBASE);
+  });
+  return FB.listo;
+}
+function tokenPush() {
+  return cargarFirebase().then(function () {
+    return navigator.serviceWorker.ready;
+  }).then(function (reg) {
+    return firebase.messaging().getToken({ vapidKey: WL_CONFIG.VAPID_KEY, serviceWorkerRegistration: reg });
+  });
+}
+function activarPush(sw) {
+  if (ST.demo) { toast('En modo demo no hay notificaciones'); return; }
+  if (!('Notification' in window)) {
+    toast('📱 Primero agrega la app a la pantalla de inicio y ábrela desde ahí');
+    return;
+  }
+  if (!pushPosible()) {
+    toast('Falta configurar Firebase (Parte E del LEEME)');
+    return;
+  }
+  Notification.requestPermission().then(function (perm) {
+    if (perm !== 'granted') { toast('Sin permiso no hay notificaciones 😅'); return; }
+    sw.classList.add('on');
+    tokenPush().then(function (tk) {
+      if (!tk) throw new Error('No llegó el token');
+      return api('push', { token: tk, quien: miNombre() });
+    }).then(function () {
+      localStorage.setItem('wl_push', '1');
+      toast('🔔 Notificaciones encendidas');
+    }).catch(function (err) {
+      sw.classList.remove('on');
+      toast('⚠️ ' + err.message);
+    });
+  });
+}
+function desactivarPush() {
+  try { localStorage.setItem('wl_push', '0'); } catch (e) { }
+  tokenPush().then(function (tk) {
+    if (tk) return api('push', { token: tk, activar: false });
+  }).catch(function () { });
+  toast('🔕 Notificaciones apagadas');
+}
+/** Al abrir la app, refresca el registro en silencio (los tokens caducan solos). */
+function refrescarPush() {
+  if (!pushActivo() || !pushPosible()) return;
+  setTimeout(function () {
+    tokenPush().then(function (tk) {
+      if (tk) return api('push', { token: tk, quien: miNombre() });
+    }).catch(function () { });
+  }, 2500);
+}
+
+/* ================= Wrapped (última semana de diciembre) ================= */
+function esSemanaWrapped() {
+  if (/[?&]wrapped=1/.test(location.search)) return true;
+  var d = new Date();
+  return d.getMonth() === 11 && d.getDate() >= 25;
+}
+function pintarBannerWrapped() {
+  var z = $('wrap-banner');
+  if (!z) return;
+  if (!esSemanaWrapped()) { z.innerHTML = ''; return; }
+  var anio = new Date().getFullYear();
+  z.innerHTML = '<div class="wrap-banner" onclick="abrirWrapped()"><b>🎁 Your ' + anio + ' Wrapped is here</b>' +
+    '<span>One year, the two of you, all the stats — tap it</span></div>';
+}
+var WR = { slides: [], i: 0 };
+function abrirWrapped() {
+  vibrar();
+  var pedir = ST.wrapCache ? Promise.resolve(ST.wrapCache) : api('wrapped', {});
+  pedir.then(function (out) {
+    ST.wrapCache = out;
+    if (!out.w) { toast('Aún no hay nada visto este año 🤷'); return; }
+    WR.slides = armarWrapped(out.w);
+    WR.i = 0;
+    pintarWrapped();
+    $('wrapped').classList.add('open');
+  }).catch(function (err) { toast('⚠️ ' + err.message); });
+}
+var MES_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function feEn(iso) {
+  if (!iso) return '';
+  var M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return M[Number(iso.substring(5, 7)) - 1] + ' ' + Number(iso.substring(8, 10));
+}
+/** "Personalidad" del dúo: concreta y basada en SUS datos (lo genérico es lo que la gente odia). */
+function personalidadWrapped(w) {
+  var g = (w.topGeneros && w.topGeneros[0]) || '';
+  var mapa = {
+    'Suspenso': ['🕵️', 'The Detectives', 'You two can smell a plot twist a mile away'],
+    'Crimen': ['🕵️', 'The Detectives', 'You two can smell a plot twist a mile away'],
+    'Misterio': ['🕵️', 'The Detectives', 'You two can smell a plot twist a mile away'],
+    'Romance': ['💘', 'The Hopeless Romantics', 'Every list needs a love story. Yours has several'],
+    'Terror': ['🫣', 'The Fearless', 'Lights off, volume up. You did this to yourselves'],
+    'Animación': ['🧸', 'The Kids at Heart', 'Animated and proud of it'],
+    'Familia': ['🧸', 'The Kids at Heart', 'Animated and proud of it'],
+    'Ciencia ficción': ['🪐', 'The World Jumpers', 'Any galaxy, as long as you go together'],
+    'Fantasía': ['🪐', 'The World Jumpers', 'Any world, as long as you go together'],
+    'Comedia': ['😂', 'The Laugh Track', 'If it doesn\'t make you laugh, does it even count?'],
+    'Drama': ['🎭', 'The Deep Feelers', 'You came for the story, you stayed for the feelings'],
+    'Acción': ['💥', 'The Adrenaline Duo', 'Explosions are a love language'],
+    'Aventura': ['💥', 'The Adrenaline Duo', 'Maps, quests and zero chill'],
+    'Historia': ['📜', 'The Time Travelers', 'The past is your favorite destination'],
+    'Documental': ['📜', 'The Time Travelers', 'Real stories beat fiction in this house']
+  };
+  var base = mapa[g] || ['🍿', 'The All-Rounders', 'A bit of everything, as long as it\'s together'];
+  var proms = w.promedios || {};
+  var nombres = Object.keys(proms);
+  if (nombres.length >= 2) {
+    var vals = nombres.map(function (k) { return proms[k]; });
+    var media = vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+    if (media >= 8.3) base = ['🌟', 'The Easy Audience', 'You rate high and regret nothing'];
+    if (media <= 6) base = ['🧐', 'The Tough Critics', 'A 7 from you two is a standing ovation'];
+  }
+  return { e: base[0], nombre: base[1], frase: base[2], gen: g };
+}
+function armarWrapped(w) {
+  var G = [['#FF375F', '#8E2DE2'], ['#5856D6', '#2193b0'], ['#134e5e', '#71b280'], ['#42275a', '#734b6d'],
+           ['#b31217', '#8E2DE2'], ['#136a8a', '#267871'], ['#141e30', '#5856D6'], ['#8E2DE2', '#4A00E0'],
+           ['#0f2027', '#2c5364'], ['#FF375F', '#b31217'], ['#2193b0', '#5856D6'], ['#4A00E0', '#FF375F']];
+  var sl = [];
+  var pon = function (o) { o.g = G[sl.length % G.length]; sl.push(o); };
+  var pers = personalidadWrapped(w);
+
+  pon({ e: '🎬', t: 'Your year on the watch list', big: 'Wrapped ' + w.anio, s: 'The two of you, in numbers. Tap through →' });
+  pon({ e: '🍿', num: w.total, t: w.total === 1 ? 'title watched together' : 'titles watched together',
+        s: w.pelis + (w.pelis === 1 ? ' movie' : ' movies') + ' · ' + w.series + (w.series === 1 ? ' show' : ' shows') +
+           (w.episodios ? ' · ' + w.episodios + ' episodes' : '') });
+  if (w.minutos) pon({ e: '⏱', num: Math.round(w.minutos / 60), suf: ' h', t: 'of screen time together',
+        s: 'That\'s ≈ ' + (w.minutos / 60 / 24).toFixed(1) + ' days straight. No regrets' });
+  if (w.topGeneros && w.topGeneros.length) pon({ e: '🎭', big: w.topGeneros[0], t: 'your genre of the year',
+        s: w.topGeneros.length > 1 ? 'With ' + w.topGeneros.slice(1).join(' and ') + ' close behind' : '' });
+  if (w.mesTop !== null && w.mesTop !== undefined) pon({ e: '📅', big: MES_EN[w.mesTop], t: 'your biggest month',
+        s: w.mesTopN + ' titles in ' + MES_EN[w.mesTop] + ' alone' });
+  if (w.nocheTop) pon({ e: '🌙', big: feEn(w.nocheTop.fecha), t: 'a night to remember',
+        s: w.nocheTop.n + ' in one sitting: ' + w.nocheTop.titulos.join(', ') });
+  if (w.racha > 1) pon({ e: '🔥', num: w.racha, suf: ' weeks', t: 'in a row watching something',
+        s: 'At this point it\'s not a habit, it\'s a relationship' });
+  if (w.top && w.top.length) pon({ e: '🏆', t: 'Your Top ' + w.top.length + ' of ' + w.anio, tipo: 'lista',
+        lista: w.top, s: 'Ranked by the only critics that matter: you two' });
+  else if (w.mejor) pon({ e: '🏆', big: w.mejor.titulo, t: 'your #1 of the year',
+        s: w.mejor.nota ? 'You gave it a ⭐ ' + w.mejor.nota : '' });
+  if (w.desacuerdo) {
+    var n = w.desacuerdo.notas || {};
+    pon({ e: '🥊', big: w.desacuerdo.titulo, t: 'the great debate of ' + w.anio,
+          s: Object.keys(n).map(function (k) { return k + ' said ' + n[k]; }).join(' · ') + '. Agree to disagree' });
+  }
+  var props = Object.keys(w.propuestas || {});
+  if (props.length >= 2) {
+    props.sort(function (a, b) { return w.propuestas[b] - w.propuestas[a]; });
+    pon({ e: '🗳', big: props[0], t: 'picked the most plans',
+          s: props.map(function (k) { return k + ': ' + w.propuestas[k]; }).join(' · ') });
+  }
+  pon({ e: pers.e, big: pers.nombre, t: 'your watching personality', s: pers.frase +
+        (pers.gen ? '. Powered by ' + pers.gen.toLowerCase() : '') });
+  pon({ tipo: 'tarjeta', t: 'WATCH LIST · WRAPPED ' + w.anio, w: w, pers: pers,
+        s: 'Your whole year, on one card' });
+  return sl;
+}
+function cuentaArriba(el, fin, suf) {
+  var ini = performance.now(), dur = 850;
+  var paso = function (t) {
+    var x = Math.min(1, (t - ini) / dur);
+    x = 1 - Math.pow(1 - x, 3);   // sale suave
+    el.textContent = Math.round(fin * x) + (suf || '');
+    if (x < 1) requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+}
+function pintarWrapped() {
+  var sd = WR.slides[WR.i];
+  var dots = WR.slides.map(function (x, k) { return '<i class="' + (k <= WR.i ? 'on' : '') + '"></i>'; }).join('');
+  var dentro;
+  if (sd.tipo === 'lista') {
+    dentro = '<div class="w-emoji">' + sd.e + '</div><div class="w-t">' + esc(sd.t) + '</div>' +
+      '<div class="w-list">' + sd.lista.map(function (x, k) {
+        return '<div class="w-item" style="animation-delay:' + (0.12 + k * 0.1) + 's"><span class="n">' + (k + 1) + '</span>' +
+          '<span class="tt">' + esc(x.titulo) + '</span><span class="st">⭐ ' + x.nota + '</span></div>';
+      }).join('') + '</div>' +
+      (sd.s ? '<div class="w-s">' + esc(sd.s) + '</div>' : '');
+  } else if (sd.tipo === 'tarjeta') {
+    var w = sd.w, pers = sd.pers;
+    var proms = Object.keys(w.promedios || {});
+    var fila = function (l, v) { return v ? '<div class="fila"><span>' + l + '</span><b>' + esc(v) + '</b></div>' : ''; };
+    dentro = '<div class="w-card"><h4>' + esc(sd.t) + '</h4>' +
+      fila('Titles', String(w.total)) +
+      fila('Hours together', Math.round(w.minutos / 60) + ' h') +
+      fila('Top genre', (w.topGeneros || [])[0] || '') +
+      fila('#1 of the year', w.top && w.top[0] ? w.top[0].titulo : (w.mejor ? w.mejor.titulo : '')) +
+      fila('Longest streak', w.racha > 1 ? w.racha + ' weeks' : '') +
+      proms.map(function (k) { return fila(k + ' rates on average', '⭐ ' + w.promedios[k]); }).join('') +
+      fila('Personality', pers.e + ' ' + pers.nombre) +
+      '<div class="sello"><span>made with ❤ by our watch list</span><span>' + w.anio + '</span></div></div>' +
+      '<div class="w-s">' + esc(sd.s) + '</div>';
+  } else {
+    dentro = '<div class="w-emoji">' + sd.e + '</div>' +
+      (sd.t && WR.i === 0 ? '<div class="w-t">' + esc(sd.t) + '</div>' : '') +
+      '<div class="w-big" id="w-num">' + (sd.num !== undefined ? '0' + (sd.suf || '') : esc(sd.big)) + '</div>' +
+      (sd.t && WR.i > 0 ? '<div class="w-t">' + esc(sd.t) + '</div>' : '') +
+      (sd.s ? '<div class="w-s">' + esc(sd.s) + '</div>' : '');
+  }
+  $('wrapped').style.background = 'linear-gradient(160deg,' + sd.g[0] + ',' + sd.g[1] + ')';
+  $('wrapped').innerHTML = '<div class="w-dots">' + dots + '</div>' +
+    '<button class="w-cerrar" onclick="cerrarWrapped(event)">✕</button>' +
+    '<div class="w-slide" onclick="pasoWrapped(event)">' + dentro + '</div>' +
+    '<div class="w-pie">' + (WR.i < WR.slides.length - 1 ? 'Tap to continue · tap left to go back' : 'Tap to close') + '</div>';
+  if (sd.num !== undefined) cuentaArriba($('w-num'), sd.num, sd.suf);
+}
+function pasoWrapped(ev) {
+  var atras = ev && (ev.clientX || 0) < window.innerWidth * 0.3;
+  if (atras && WR.i > 0) { WR.i--; pintarWrapped(); return; }
+  if (WR.i >= WR.slides.length - 1) { cerrarWrapped(); return; }
+  WR.i++; vibrar(); pintarWrapped();
+}
+function cerrarWrapped(ev) {
+  if (ev) ev.stopPropagation();
+  $('wrapped').classList.remove('open');
+}
+
+/* ================= Modo demo (sin servidor, para probar la interfaz) ================= */
+var DEMO = {
+  personas: ['Rafa', 'Andre'],
+  plataformas: ['Netflix', 'Max', 'Disney Plus', 'Prime Video'],
+  cines: [{ nombre: 'Cine Colombia', url: 'https://www.cinecolombia.com' }, { nombre: 'Cinépolis', url: 'https://cinepolis.com.co' }],
+  lista: [
+    { t: 'Sunrise on the Reaping', cat: 'Película', ref: 'movie:1', estado: '🎬 En cartelera · semana 3 · ⏳ probablemente sale pronto', fecha: '2026-11-20', poster: '', punt: 7.4, anio: '2026', gen: ['Drama', 'Ciencia ficción'], plat: [], alquiler: false, trailer: 'https://youtube.com', sinop: 'Han pasado 24 años desde los Juegos del Hambre que marcaron a Haymitch Abernathy. Esta es su historia.', propuso: 'Andre', dur: 133 },
+    { t: 'Avengers: Doomsday', cat: 'Película', ref: 'movie:2', estado: 'Próximo estreno', fecha: '2026-12-18', poster: '', punt: null, anio: '2026', gen: ['Acción', 'Ciencia ficción'], plat: [], trailer: '', sinop: '', propuso: 'Rafa', dur: 0 },
+    { t: 'Breaking Bad', cat: 'Serie', ref: 'tv:3', estado: 'Disponible', fecha: '', poster: '', punt: 9.5, anio: '2008', gen: ['Drama', 'Crimen'], plat: ['Netflix'], trailer: 'https://youtube.com', sinop: 'Un profesor de química con cáncer empieza a cocinar metanfetamina.', propuso: 'Rafa', epDur: 47, eps: 62, liberados: 62, vistosEp: 8, sigue: 'T2E2', min: 2538, temporadas: [{ n: 1, eps: 7 }, { n: 2, eps: 13 }, { n: 3, eps: 13 }] },
+    { t: 'Coraline', cat: 'Película', ref: 'movie:4', estado: 'Disponible', fecha: '', poster: '', punt: 7.8, anio: '2009', gen: ['Animación', 'Fantasía'], plat: ['Netflix'], trailer: 'https://youtube.com', sinop: 'Coraline descubre una puerta secreta hacia una versión alterna de su vida.', propuso: 'Andre', dur: 100 },
+    { t: 'Prisoners', cat: 'Película', ref: 'movie:5', estado: 'Disponible', fecha: '', poster: '', punt: 8.1, anio: '2013', gen: ['Suspenso', 'Drama'], plat: ['Netflix', 'Mubi'], trailer: 'https://youtube.com', sinop: 'Un padre busca a su hija desaparecida.', propuso: 'Rafa', dur: 153 },
+    { t: 'The Fellowship of the Ring', cat: 'Película', ref: 'movie:6', estado: 'Disponible', fecha: '', poster: '', punt: 8.4, anio: '2001', gen: ['Fantasía', 'Aventura'], plat: [], alquiler: true, trailer: 'https://youtube.com', sinop: 'Un hobbit recibe el Anillo Único.', propuso: 'Rafa', dur: 178 }
+  ],
+  vistos: [
+    { t: 'Sense and Sensibility', cat: 'Película', ref: 'movie:7', fecha: '2026-12-05', veces: 1, notas: { Rafa: 8 }, poster: '/xmfC7mUIZWyc0Mez55qwoHTQUNJ.jpg', punt: 7.4, min: 136, gen: ['Romance', 'Drama'], anio: '2026' },
+    { t: 'Mamma Mia!', cat: 'Película', ref: 'movie:8', fecha: '2026-11-12', veces: 1, notas: { Rafa: 7, Andre: 9 }, poster: '', punt: 7.0, min: 108, gen: ['Comedia', 'Romance'], anio: '2008' },
+    { t: 'Kingdom of Heaven', cat: 'Película', ref: 'movie:9', fecha: '2026-10-28', veces: 2, notas: { Rafa: 8, Andre: 8 }, poster: '', punt: 7.3, min: 144, gen: ['Drama', 'Historia'], anio: '2005' }
+  ]
+};
+function apiDemo(accion, datos) {
+  return new Promise(function (res) {
+    setTimeout(function () {
+      if (accion === 'cargar') return res(JSON.parse(JSON.stringify(Object.assign({ ok: 1 }, DEMO))));
+      if (accion === 'cartelera') return res({ ocultas: datos.terror ? 0 : 1, items: [
+        { t: 'Dune: Part Three (2026)', nombre: 'Dune: Part Three', ref: 'movie:901', fecha: '2026-12-18', dias: 13, gen: ['Ciencia ficción'], sinop: 'El destino de Arrakis se decide.', poster: '', punt: 0 },
+        { t: 'Shrek 5 (2026)', nombre: 'Shrek 5', ref: 'movie:902', fecha: '2026-12-23', dias: 18, gen: ['Animación'], sinop: 'El ogro vuelve al pantano.', poster: '', punt: 0 }
+      ]});
+      if (accion === 'recomendadas') return res({ ocultas: 0, segun: ['Prisoners', 'Sense and Sensibility'],
+        estadoMl: 'Rafa: aprendiendo (6 de 10 notas) · Andre: modelo activo (acierta ±0.8 vs ±1.3 de TMDB)', items: [
+        { t: 'Zodiac (2007)', nombre: 'Zodiac', ref: 'movie:903', tipo: 'Película', anio: '2007', poster: '', punt: 7.5, porque: ['Prisoners'], losDos: 7.9, pred: { Rafa: 8.4, Andre: 7.9 }, razones: ['suspenso', 'años 2000'], sinop: 'La cacería del asesino del Zodiaco.' },
+        { t: 'Emma (2020)', nombre: 'Emma', ref: 'movie:904', tipo: 'Película', anio: '2020', poster: '', punt: 7.1, porque: ['Sense and Sensibility'], losDos: 7.4, pred: { Rafa: 7.4, Andre: 8.1 }, razones: ['romance'], sinop: 'Jane Austen con colores pastel.' }
+      ]});
+      if (accion === 'temporada') return res({ eps: [
+        { e: 1, nombre: 'Seven Thirty-Seven', fecha: '2009-03-08', min: 47, punt: 8.5, salio: true, visto: true, notas: { Rafa: 9 } },
+        { e: 2, nombre: 'Grilled', fecha: '2009-03-15', min: 48, punt: 8.9, salio: true, visto: false, notas: {} },
+        { e: 3, nombre: 'Bit by a Dead Bee', fecha: '2009-03-22', min: 47, punt: 8.2, salio: true, visto: false, notas: {} },
+        { e: 4, nombre: 'Down', fecha: '2026-12-20', min: 47, punt: null, salio: false, visto: false, notas: {} }
+      ]});
+      if (accion === 'epVisto' || accion === 'epTemp') return res({ ok: 1, vistosEp: 9 });
+      if (accion === 'push') return res({ ok: 1, configurado: false, celulares: 0 });
+      if (accion === 'wrapped') return res({ ok: 1, w: {
+        anio: new Date().getFullYear(), total: 23, minutos: 3126, episodios: 18, pelis: 19, series: 4,
+        topGeneros: ['Drama', 'Romance', 'Suspenso'], mesTop: 9, mesTopN: 6, racha: 7,
+        propuestas: { Andre: 13, Rafa: 10 },
+        mejor: { titulo: 'Sense and Sensibility', nota: 8.5, poster: '' },
+        desacuerdo: { titulo: 'Mamma Mia!', notas: { Rafa: 7, Andre: 9 } },
+        primero: { titulo: 'Coraline', fecha: '2026-01-10' }, ultimo: { titulo: 'Dune: Part Three', fecha: '2026-12-22' },
+        top: [{ titulo: 'Sense and Sensibility', nota: 8.5 }, { titulo: 'Kingdom of Heaven', nota: 8 },
+              { titulo: 'Prisoners', nota: 7.8 }, { titulo: 'Mamma Mia!', nota: 7.5 }, { titulo: 'Coraline', nota: 7 }],
+        promedios: { Rafa: 7.7, Andre: 8.5 },
+        nocheTop: { fecha: '2026-10-17', n: 3, titulos: ['Mamma Mia!', 'Coraline', 'Prisoners'] }
+      } });
+      if (accion === 'buscar') return res({ items: [{ label: datos.texto + ' (2024) · Película', t: datos.texto + ' (2024)', ref: 'movie:99', tipo: 'Película', anio: '2024', poster: '', enLista: false, visto: false }] });
+      res({ ok: 1, fecha: new Date().toISOString().substring(0, 10), t: datos.t || '' });
+    }, 300);
+  });
+}
+
+boot();
+</script>
+</body>
+</html>
