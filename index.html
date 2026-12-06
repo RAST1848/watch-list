@@ -319,19 +319,19 @@ input, select, button, textarea { font-family: inherit; }
 </head>
 <body>
 
-<div id="cargando"><div class="spinner"></div><div id="cargando-txt">Cargando la lista…</div></div>
+<div id="cargando"><div class="spinner"></div><div id="cargando-txt">Loading the list…</div></div>
 
 <!-- Entrada: código y quién eres -->
 <div id="setup">
   <img class="logo" src="icons/icon-192.png" alt="">
   <h1>Watch list</h1>
   <div id="paso-codigo">
-    <p>Escribe el código de la lista para entrar.</p>
-    <input id="in-codigo" type="text" autocomplete="off" autocapitalize="none" placeholder="Código">
-    <button class="btn primary" onclick="probarCodigo()">Entrar</button>
+    <p>Enter the list code to get in.</p>
+    <input id="in-codigo" type="text" autocomplete="off" autocapitalize="none" placeholder="Code">
+    <button class="btn primary" onclick="probarCodigo()">Enter</button>
   </div>
   <div id="paso-quien" style="display:none">
-    <p>¿Quién eres?</p>
+    <p>Who are you?</p>
     <div class="quien-btns" id="quien-btns"></div>
   </div>
   <div class="err" id="setup-err"></div>
@@ -342,27 +342,27 @@ input, select, button, textarea { font-family: inherit; }
   <!-- LISTA -->
   <div class="screen active" id="s-lista">
     <div class="nav">
-      <div class="large-title">Lista</div>
+      <div class="large-title">List</div>
       <div class="navbtns">
-      <button class="roundbtn" onclick="abrirAjustes()" title="Ajustes">
+      <button class="roundbtn" onclick="abrirAjustes()" title="Settings">
         <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2.8"/><path d="M10 2.4v2m0 11.2v2M3.4 6.2l1.8 1m9.6 5.6 1.8 1M3.4 13.8l1.8-1m9.6-5.6 1.8-1"/></svg>
       </button>
-      <button class="roundbtn" onclick="abrirAnalitica()" title="Analítica">
+      <button class="roundbtn" onclick="abrirAnalitica()" title="Analytics">
         <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17V9M9 17V3M15 17v-6"/></svg>
       </button>
-      <button class="roundbtn" id="btn-refresh" onclick="refrescar()" title="Actualizar">
+      <button class="roundbtn" id="btn-refresh" onclick="refrescar()" title="Refresh">
         <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 10a7 7 0 1 1-2-4.9"/><path d="M15.5 1.5v4h-4" stroke-linejoin="round"/></svg>
       </button></div>
     </div>
     <div class="search">
       <svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="7" r="5.5"/><path d="m11.5 11.5 4 4" stroke-linecap="round"/></svg>
-      <input id="in-buscar" placeholder="Buscar o agregar título…" autocomplete="off">
+      <input id="in-buscar" placeholder="Search or add a title…" autocomplete="off">
       <button class="limpiar" id="btn-limpiar" onclick="limpiarBusqueda()">✕</button>
     </div>
     <div class="segmented" id="seg-lista">
-      <button class="sel" data-f="todas">Todas</button>
-      <button data-f="Película">Películas</button>
-      <button data-f="Serie">Series</button>
+      <button class="sel" data-f="todas">All</button>
+      <button data-f="Película">Movies</button>
+      <button data-f="Serie">Shows</button>
     </div>
     <div id="wrap-banner"></div>
     <div id="lista-secs"></div>
@@ -370,47 +370,47 @@ input, select, button, textarea { font-family: inherit; }
 
   <!-- ESTRENOS -->
   <div class="screen" id="s-estrenos">
-    <div class="nav"><div class="large-title">Estrenos</div></div>
+    <div class="nav"><div class="large-title">Releases</div></div>
     <div class="segmented" id="seg-est">
-      <button class="sel" data-e="estrenos">Próximos</button>
-      <button data-e="recientes">Recientes</button>
-      <button data-e="recos">Para ustedes</button>
+      <button class="sel" data-e="estrenos">Coming up</button>
+      <button data-e="recientes">Just out</button>
+      <button data-e="recos">For you two</button>
     </div>
-    <div class="group"><div class="set-row">Incluir terror <span class="switch" id="sw-terror"><i></i></span></div></div>
+    <div class="group"><div class="set-row">Include horror <span class="switch" id="sw-terror"><i></i></span></div></div>
     <div id="est-zona" style="margin-top:14px"></div>
   </div>
 
   <!-- ELEGIR -->
   <div class="screen" id="s-elegir">
-    <div class="nav"><div class="large-title">¿Qué vemos?</div></div>
+    <div class="nav"><div class="large-title">What to watch?</div></div>
     <div class="group" style="margin-top:6px">
-      <div class="set-row">Tiempo que tenemos
+      <div class="set-row">Time available
         <span class="set-val"><select id="f-tiempo">
-          <option value="0">Cualquiera</option><option value="60">1 h</option><option value="90">1 h 30</option>
+          <option value="0">Any</option><option value="60">1 h</option><option value="90">1 h 30</option>
           <option value="120">2 h</option><option value="150">2 h 30</option><option value="180">3 h</option>
         </select></span></div>
-      <div class="set-row">Qué
+      <div class="set-row">Type
         <span class="set-val"><select id="f-que">
-          <option value="">Cualquiera</option><option value="Película">Película</option><option value="Serie">Serie / episodio</option>
+          <option value="">Any</option><option value="Película">Movie</option><option value="Serie">Show / episode</option>
         </select></span></div>
-      <div class="set-row">Género
-        <span class="set-val"><select id="f-genero"><option value="">Cualquiera</option></select></span></div>
-      <div class="set-row">Solo nuestras plataformas
+      <div class="set-row">Genre
+        <span class="set-val"><select id="f-genero"><option value="">Any</option></select></span></div>
+      <div class="set-row">Only our platforms
         <span class="switch" id="f-plat" onclick="this.classList.toggle('on')"><i></i></span></div>
     </div>
-    <button class="btn primary" style="margin:16px 0" onclick="elegir()">🎲&nbsp; Elegir por nosotros</button>
+    <button class="btn primary" style="margin:16px 0" onclick="elegir()">🎲&nbsp; Pick for us</button>
     <div id="pick-zona"></div>
   </div>
 
   <!-- EPISODIOS -->
   <div class="screen" id="s-episodios">
-    <div class="nav"><div class="large-title">Episodios</div></div>
+    <div class="nav"><div class="large-title">Episodes</div></div>
     <div id="epi-zona" style="margin-top:4px"></div>
   </div>
 
   <!-- VISTOS -->
   <div class="screen" id="s-vistos">
-    <div class="nav"><div class="large-title">Vistos</div></div>
+    <div class="nav"><div class="large-title">Watched</div></div>
     <div id="vistos-secs" style="margin-top:4px"></div>
   </div>
 
@@ -418,19 +418,19 @@ input, select, button, textarea { font-family: inherit; }
   <nav class="tabbar">
     <button class="tab active" data-s="s-lista" onclick="tab(this)">
       <svg width="25" height="25" viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="4" cy="6.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="12.5" r="1.4" fill="currentColor" stroke="none"/><circle cx="4" cy="18.5" r="1.4" fill="currentColor" stroke="none"/><path d="M9 6.5h12M9 12.5h12M9 18.5h12"/></svg>
-      Lista</button>
+      List</button>
     <button class="tab" data-s="s-estrenos" onclick="tab(this)">
       <svg width="25" height="25" viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 9a2.5 2.5 0 0 0 0 7v3.5h19V16a2.5 2.5 0 0 1 0-7V5.5H3Z"/><path d="M15 6v2.6M15 11.2v2.6M15 16.4V19" stroke-linecap="round"/></svg>
-      Estrenos</button>
+      Releases</button>
     <button class="tab" data-s="s-elegir" onclick="tab(this)">
       <svg width="25" height="25" viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="3.5" width="18" height="18" rx="4.5"/><circle cx="8.6" cy="8.6" r="1.5" fill="currentColor" stroke="none"/><circle cx="16.4" cy="8.6" r="1.5" fill="currentColor" stroke="none"/><circle cx="12.5" cy="12.5" r="1.5" fill="currentColor" stroke="none"/><circle cx="8.6" cy="16.4" r="1.5" fill="currentColor" stroke="none"/><circle cx="16.4" cy="16.4" r="1.5" fill="currentColor" stroke="none"/></svg>
-      Elegir</button>
+      Pick</button>
     <button class="tab" data-s="s-episodios" onclick="tab(this)">
       <svg width="25" height="25" viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="19" height="13" rx="2.5"/><path d="M9 22h7"/></svg>
-      Episodios</button>
+      Episodes</button>
     <button class="tab" data-s="s-vistos" onclick="tab(this)">
       <svg width="25" height="25" viewBox="0 0 25 25" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12.5" cy="12.5" r="9.5"/><path d="m8.5 12.8 2.8 2.8 5.4-6"/></svg>
-      Vistos</button>
+      Watched</button>
   </nav>
 </div>
 
@@ -453,8 +453,60 @@ var ST = {
   demo: /(\?|&)demo=1/.test(location.search),
   filtro: 'todas', texto: ''
 };
-var MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-var MES_C = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+var MES_C = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+/* Los datos del servidor vienen en español (la hoja sigue en español); estas tablas los muestran en inglés. */
+var GEN_EN = { 'Acción': 'Action', 'Aventura': 'Adventure', 'Animación': 'Animation', 'Comedia': 'Comedy',
+  'Crimen': 'Crime', 'Documental': 'Documentary', 'Drama': 'Drama', 'Familia': 'Family', 'Fantasía': 'Fantasy',
+  'Historia': 'History', 'Terror': 'Horror', 'Música': 'Music', 'Misterio': 'Mystery', 'Romance': 'Romance',
+  'Ciencia ficción': 'Sci-Fi', 'Película de TV': 'TV Movie', 'Suspenso': 'Thriller', 'Bélica': 'War',
+  'Western': 'Western', 'Kids': 'Kids', 'Reality': 'Reality', 'Telenovela': 'Soap' };
+function genEn(g) { return GEN_EN[g] || g; }
+function gensEn(arr) { return (arr || []).map(genEn); }
+function catEn(c) { return c === 'Película' ? 'Movie' : c === 'Serie' ? 'Show' : c; }
+function razonEn(r) {
+  var m = String(r).match(/^años (\d{2,4})$/);
+  if (m) return 'the ' + m[1] + 's';
+  if (r === 'en inglés') return 'in English';
+  if (r === 'en español') return 'in Spanish';
+  var g = Object.keys(GEN_EN).find(function (k) { return k.toLowerCase() === String(r).toLowerCase(); });
+  return g ? GEN_EN[g].toLowerCase() : r;
+}
+/* Estados compuestos del servidor → inglés (por partes, en orden) */
+function estadoEn(e) {
+  var pares = [['🎬 En cartelera', 'In theaters'], ['· semana ', '· week '],
+    [' · ⏳ probablemente sale pronto', ' · ⏳ likely leaving soon'],
+    ['Disponible · ya salió de cines', 'Available · left theaters'],
+    ['Disponible (saga completa)', 'Available (full saga)'],
+    ['se viene: ', 'up next: '], ['próxima entrega: ', 'up next: '],
+    ['hay una entrega sin fecha', 'one entry has no date yet'],
+    ['nueva temporada sin fecha', 'new season not dated yet'],
+    ['temporada ', 'season '], [' en camino', ' on the way'],
+    ['En emisión', 'Airing'], ['próximo episodio ', 'next episode '],
+    ['¡Se estrena hoy!', 'Out today!'], ['¡Sale hoy!', 'Out today!'],
+    ['Próximo estreno', 'Coming soon'], ['Aún no sale — sin fecha anunciada', 'Not out yet — no date announced'],
+    ['Cancelada', 'Canceled'], ['Disponible', 'Available'],
+    ['La terminaron — márquenla ✓ Visto', 'Finished! Mark it ✓ Watched'], ['✅ Al día', '✅ All caught up'],
+    ['sigue: ', 'next: '], ['Saga: ', 'Saga: ']];
+  var t = String(e || '');
+  pares.forEach(function (pp) { t = t.split(pp[0]).join(pp[1]); });
+  return t;
+}
+/* Mensajes del servidor (también sirven a la hoja en español) → inglés */
+function errEn(m) {
+  m = String(m || '');
+  if (m.indexOf('Ya está en la lista') === 0) return 'Already on the list';
+  if (m.indexOf('Ya la vimos') === 0 || m.indexOf('Ya está en Vistos') === 0) return 'Already watched';
+  if (m.indexOf('La hoja está ocupada') === 0) return 'The sheet is busy — try again';
+  if (m.indexOf('Falta configurar el código') === 0) return 'The app code is not set up yet (sheet menu → 🔑)';
+  return m;
+}
+function mlEn(t) {
+  var pares = [['modelo activo', 'model active'], ['acierta ±', 'within ±'], [' de TMDB', ' for TMDB alone'],
+    ['aprendiendo (', 'learning (', ], [' de ', ' of '], [' notas)', ' ratings)'], ['todavía sin notas', 'no ratings yet']];
+  t = String(t || '');
+  pares.forEach(function (pp) { t = t.split(pp[0]).join(pp[1]); });
+  return t;
+}
 function $(id) { return document.getElementById(id); }
 
 /* ================= API ================= */
@@ -466,7 +518,7 @@ function api(accion, datos) {
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // evita el preflight CORS
     body: JSON.stringify(cuerpo)
   }).then(function (r) { return r.text(); }).then(function (t) {
-    var out; try { out = JSON.parse(t); } catch (e) { throw new Error('Respuesta rara del servidor'); }
+    var out; try { out = JSON.parse(t); } catch (e) { throw new Error('Unexpected server response'); }
     if (!out.ok) throw new Error(out.error || 'Error');
     return out;
   });
@@ -480,7 +532,7 @@ function boot() {
   if (!ST.demo && (!WL_CONFIG.EXEC_URL || WL_CONFIG.EXEC_URL.indexOf('https://') !== 0)) {
     $('setup').classList.add('open');
     $('paso-codigo').style.display = 'none';
-    $('setup-err').textContent = 'Falta pegar la URL del servidor en config.js';
+    $('setup-err').textContent = 'The server URL is missing in config.js';
     return;
   }
   if (ST.demo || ST.codigo) { entrar(); }
@@ -506,7 +558,7 @@ function entrar() {
     $('setup').classList.add('open');
     $('paso-codigo').style.display = '';
     localStorage.removeItem('wl_codigo');
-    $('setup-err').textContent = err.message === 'CODIGO' ? 'Código incorrecto, intenta de nuevo' : err.message;
+    $('setup-err').textContent = err.message === 'CODIGO' ? 'Wrong code — try again' : errEn(err.message);
   });
 }
 function pedirQuien(personas) {
@@ -529,11 +581,12 @@ function mostrarApp() {
   iniciarEstrenos();
   pintarTodo();
   refrescarPush();
+  ofrecerPush();
 }
 function refrescar() {
   $('btn-refresh').classList.add('girando');
   api('cargar').then(function (out) { ST.datos = out; pintarTodo(); })
-    .catch(function (err) { toast('⚠️ ' + err.message); })
+    .catch(function (err) { toast('⚠️ ' + errEn(err.message)); })
     .finally(function () { $('btn-refresh').classList.remove('girando'); });
 }
 function pintarTodo() { pintarLista(); pintarVistos(); pintarGeneros(); }
@@ -558,7 +611,7 @@ function durTexto(min) {
 }
 function fechaCorta(iso) {
   if (!iso) return '';
-  return Number(iso.substring(8, 10)) + ' ' + MESES[Number(iso.substring(5, 7)) - 1].substring(0, 3);
+  return MES_C[Number(iso.substring(5, 7)) - 1].substring(0, 3) + ' ' + Number(iso.substring(8, 10));
 }
 function toast(msg) {
   var el = document.createElement('div');
@@ -588,7 +641,7 @@ function confirmar(titulo, msg, textoOk, destructivo) {
       '<div class="grabber"></div><div class="conf-title">' + esc(titulo) + '</div>' +
       '<div class="conf-msg">' + esc(msg) + '</div>' +
       '<button class="btn ' + (destructivo ? 'rojo' : 'primary') + '" id="conf-ok">' + esc(textoOk) + '</button>' +
-      '<div class="accion-azul" id="conf-no">Cancelar</div>';
+      '<div class="accion-azul" id="conf-no">Cancel</div>';
     abrirHoja('sheet-confirm');
     $('conf-ok').onclick = function () { cerrarHojas(); res(true); };
     $('conf-no').onclick = function () { cerrarHojas(); res(false); };
@@ -599,35 +652,35 @@ function confirmar(titulo, msg, textoOk, destructivo) {
 /* ================= Lista ================= */
 function estadoInfo(it) {
   var e = it.estado || '';
-  if (/cartelera/.test(e)) return { cls: 'c-orange', txt: e.replace('🎬 ', '').replace(' · ⏳ probablemente sale pronto', ' · sale pronto') };
-  if (/¡Se estrena hoy!/.test(e)) return { cls: 'c-blue', txt: '¡Se estrena hoy!' };
+  if (/cartelera/.test(e)) return { cls: 'c-orange', txt: estadoEn(e).replace('🎬 ', '').replace(' · ⏳ likely leaving soon', ' · leaving soon') };
+  if (/¡Se estrena hoy!/.test(e)) return { cls: 'c-blue', txt: 'Out today!' };
   if (/^Próximo estreno/.test(e)) {
     var dias = it.fecha ? Math.round((new Date(it.fecha) - new Date()) / 864e5) : null;
-    return { cls: 'c-blue', txt: 'Estreno ' + fechaCorta(it.fecha) + (dias > 0 ? ' · faltan ' + dias + ' días' : '') };
+    return { cls: 'c-blue', txt: 'Premieres ' + fechaCorta(it.fecha) + (dias > 0 ? ' · ' + dias + (dias === 1 ? ' day' : ' days') + ' to go' : '') };
   }
-  if (/^En emisión/.test(e)) return { cls: 'c-purple', txt: e };
-  if (/^Aún no sale/.test(e)) return { cls: 'c-gray', txt: 'Sin fecha anunciada' };
-  if (/^No encontrado/.test(e)) return { cls: 'c-gray', txt: 'No encontrado en TMDB' };
-  if (/^Cancelada/.test(e)) return { cls: 'c-gray', txt: 'Cancelada' };
+  if (/^En emisión/.test(e)) return { cls: 'c-purple', txt: estadoEn(e) };
+  if (/^Aún no sale/.test(e)) return { cls: 'c-gray', txt: 'No date announced' };
+  if (/^No encontrado/.test(e)) return { cls: 'c-gray', txt: 'Not found on TMDB' };
+  if (/^Cancelada/.test(e)) return { cls: 'c-gray', txt: 'Canceled' };
   var mias = (it.plat || []).filter(esMia);
   if (mias.length) return { cls: 'c-green', txt: mias.join(' · ') };
   if ((it.plat || []).length) return { cls: 'c-gray', txt: it.plat.join(' · ') };
-  if (it.alquiler) return { cls: 'c-gray', txt: 'Alquiler / compra' };
-  return { cls: 'c-gray', txt: 'Disponible' };
+  if (it.alquiler) return { cls: 'c-gray', txt: 'Rent / buy' };
+  return { cls: 'c-gray', txt: estadoEn(e) || 'Available' };
 }
 function esMia(p) {
   return (ST.datos.plataformas || []).some(function (m) { return m.toLowerCase() === String(p).toLowerCase(); });
 }
 function enCine(it) { return /cartelera|Próximo estreno|estrena hoy/.test(it.estado || ''); }
 function filaLista(it, idx) {
-  var sub = [it.anio, it.cat === 'Serie' ? (it.ep ? 'Episodio ' + it.ep : 'Serie') : durTexto(it.dur), (it.gen || []).slice(0, 2).join(', ')]
+  var sub = [it.anio, it.cat === 'Serie' ? (it.ep ? 'Episode ' + it.ep : 'Show') : durTexto(it.dur), gensEn(it.gen).slice(0, 2).join(', ')]
     .filter(Boolean).join(' · ');
   var est = estadoInfo(it);
   var extra = '';
   if (it.cat === 'Serie' && it.liberados && it.vistosEp) {
     var pct = Math.min(100, Math.round(it.vistosEp / it.liberados * 100));
     extra = '<div class="progress"><i style="width:' + pct + '%"></i></div>';
-    est = { cls: 'c-gray', txt: it.vistosEp + '/' + it.liberados + (it.sigue ? ' · sigue: ' + it.sigue : ' · ✅ al día') };
+    est = { cls: 'c-gray', txt: it.vistosEp + '/' + it.liberados + (it.sigue ? ' · next: ' + it.sigue : ' · ✅ caught up') };
   }
   return '<div class="row" onclick="abrirDetalle(' + idx + ')">' + posterHTML(it) +
     '<div class="r-main"><div class="r-title">' + esc(it.t) + '</div>' +
@@ -651,15 +704,15 @@ function pintarLista() {
     html += '<div class="section-h">' + titulo + '</div><div class="group">' +
       arr.map(function (it) { return filaLista(it, it._i); }).join('') + '</div>';
   }
-  grupo('En cines', cine);
-  grupo('En casa', casa);
+  grupo('In theaters', cine);
+  grupo('At home', casa);
   if (q) {
     html += '<div class="group" style="margin-top:14px"><div class="row" onclick="buscarTMDB()">' +
       '<div class="poster" style="background:var(--fill);color:var(--blue);font-size:26px">＋</div>' +
-      '<div class="r-main"><div class="r-title" style="color:var(--blue)">Agregar “' + esc(ST.texto) + '”</div>' +
-      '<div class="r-sub">Buscar en TMDB y sumarlo a la lista</div></div></div></div>';
+      '<div class="r-main"><div class="r-title" style="color:var(--blue)">Add “' + esc(ST.texto) + '”</div>' +
+      '<div class="r-sub">Search TMDB and add it to the list</div></div></div></div>';
   }
-  if (!html) html = '<div class="vacio"><div class="emoji">🎬</div><b>Nada por aquí</b>Escribe arriba para agregar el primer título.</div>';
+  if (!html) html = '<div class="vacio"><div class="emoji">🎬</div><b>Nothing here yet</b>Type above to add the first title.</div>';
   $('lista-secs').innerHTML = html;
 }
 
@@ -670,47 +723,47 @@ function abrirDetalle(idx) {
   var plat = (it.plat || []).map(function (p) { return (esMia(p) ? '✅ ' : '') + p; }).join(' · ');
   var html = '<div class="grabber"></div><div class="sheet-head">' + posterHTML(it, true) +
     '<div class="info"><div class="sheet-title">' + esc(it.t) + '</div>' +
-    '<div class="sheet-meta">' + esc([it.anio, it.cat === 'Serie' ? 'Serie' : durTexto(it.dur), (it.gen || []).join(', ')].filter(Boolean).join(' · ')) + '</div>' +
-    (it.punt ? '<div class="sheet-meta">⭐ ' + it.punt.toFixed(1) + ' en TMDB' + (it.propuso ? ' · propuesta por ' + esc(it.propuso) : '') + '</div>' : '') +
+    '<div class="sheet-meta">' + esc([it.anio, it.cat === 'Serie' ? 'Show' : durTexto(it.dur), gensEn(it.gen).join(', ')].filter(Boolean).join(' · ')) + '</div>' +
+    (it.punt ? '<div class="sheet-meta">⭐ ' + it.punt.toFixed(1) + ' on TMDB' + (it.propuso ? ' · picked by ' + esc(it.propuso) : '') + '</div>' : '') +
     '<div class="sheet-status ' + est.cls + '"><span class="dot"></span><span>' + esc(est.txt) + '</span></div>' +
     (plat ? '<div class="sheet-meta">📺 ' + esc(plat) + '</div>' : '') +
     '</div></div>' +
     (it.sinop ? '<div class="sinopsis">' + esc(it.sinop) + '</div>' : '') +
-    '<button class="btn primary" onclick="marcarVisto(' + idx + ')">✓&nbsp; Ya la vimos</button>' +
-    (it.trailer ? '<button class="btn gray" onclick="window.open(\'' + esc(it.trailer) + '\')">▶&nbsp; Ver tráiler</button>' : '');
+    '<button class="btn primary" onclick="marcarVisto(' + idx + ')">✓&nbsp; We watched it</button>' +
+    (it.trailer ? '<button class="btn gray" onclick="window.open(\'' + esc(it.trailer) + '\')">▶&nbsp; Watch trailer</button>' : '');
   if (enCine(it)) {
     html += '<div class="group" style="margin-top:6px">' + (ST.datos.cines || []).map(function (c) {
-      return '<div class="set-row" onclick="window.open(\'' + esc(c.url) + '\')">🎟️&nbsp; Reservar en ' + esc(c.nombre) +
+      return '<div class="set-row" onclick="window.open(\'' + esc(c.url) + '\')">🎟️&nbsp; Book at ' + esc(c.nombre) +
         '<svg class="chev" width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m1 1 6 6-6 6"/></svg></div>';
     }).join('') + '</div>';
   }
-  html += '<div class="accion-roja" onclick="quitar(' + idx + ')">Quitar de la lista</div>';
+  html += '<div class="accion-roja" onclick="quitar(' + idx + ')">Remove from list</div>';
   $('sheet-detalle').innerHTML = html;
   abrirHoja('sheet-detalle');
 }
 function marcarVisto(idx) {
   var it = ST.datos.lista[idx];
-  confirmar('¿Ya la vieron?', '“' + it.t + '” pasa a Vistos y podrán calificarla.', 'Sí, ya la vimos').then(function (si) {
+  confirmar('Mark as watched?', '“' + it.t + '” moves to Watched, where you can both rate it.', 'Yes, we watched it').then(function (si) {
     if (!si) return;
     cerrarHojas();
     api('visto', { ref: it.ref, t: it.t }).then(function (out) {
       ST.datos.lista.splice(idx, 1);
       ST.datos.vistos.unshift({ t: it.t, cat: it.cat, ref: it.ref, fecha: out.fecha, veces: 1, notas: {}, poster: it.poster, punt: it.punt });
       pintarLista(); pintarVistos();
-      toast('✓ ' + it.t + ' → Vistos');
+      toast('✓ ' + it.t + ' → Watched');
       var v = ST.datos.vistos[0];
       abrirNota(0);   // de una vez pide la nota
-    }).catch(function (err) { toast('⚠️ ' + err.message); });
+    }).catch(function (err) { toast('⚠️ ' + errEn(err.message)); });
   });
 }
 function quitar(idx) {
   var it = ST.datos.lista[idx];
-  confirmar('¿Quitar de la lista?', '“' + it.t + '” se borra de la lista (no de Vistos).', 'Quitar', true).then(function (si) {
+  confirmar('Remove from the list?', '“' + it.t + '” is removed from the list (not from Watched).', 'Remove', true).then(function (si) {
     if (!si) return;
     cerrarHojas();
     api('quitar', { ref: it.ref, t: it.t }).then(function () {
-      ST.datos.lista.splice(idx, 1); pintarLista(); toast('Quitada de la lista');
-    }).catch(function (err) { toast('⚠️ ' + err.message); });
+      ST.datos.lista.splice(idx, 1); pintarLista(); toast('Removed from the list');
+    }).catch(function (err) { toast('⚠️ ' + errEn(err.message)); });
   });
 }
 
@@ -724,27 +777,27 @@ $('in-buscar').addEventListener('input', function () {
 function limpiarBusqueda() { $('in-buscar').value = ''; ST.texto = ''; $('btn-limpiar').style.display = 'none'; pintarLista(); }
 function buscarTMDB() {
   var texto = ST.texto;
-  $('sheet-buscar').innerHTML = '<div class="grabber"></div><div class="conf-title">Resultados para “' + esc(texto) + '”</div>' +
+  $('sheet-buscar').innerHTML = '<div class="grabber"></div><div class="conf-title">Results for “' + esc(texto) + '”</div>' +
     '<div style="display:flex;justify-content:center;padding:26px"><div class="spinner"></div></div>';
   abrirHoja('sheet-buscar');
   api('buscar', { texto: texto }).then(function (out) {
     var items = out.items || [];
-    var html = '<div class="grabber"></div><div class="conf-title">Resultados para “' + esc(texto) + '”</div><div class="group" style="margin-top:12px">';
-    if (!items.length) html += '<div class="set-row" style="justify-content:center;color:var(--secondary)">Nada en TMDB con ese nombre</div>';
+    var html = '<div class="grabber"></div><div class="conf-title">Results for “' + esc(texto) + '”</div><div class="group" style="margin-top:12px">';
+    if (!items.length) html += '<div class="set-row" style="justify-content:center;color:var(--secondary)">Nothing on TMDB under that name</div>';
     html += items.map(function (it, i) {
-      var btn = it.visto ? '<button class="mini-btn gris">Ya la vimos</button>' :
-        it.enLista ? '<button class="mini-btn gris">Ya está</button>' :
-        '<button class="mini-btn" onclick="agregar(' + i + ', this)">Añadir</button>';
-      var img = it.poster ? '<img loading="lazy" src="' + esc(it.poster) + '" onerror="this.remove()">' : '';
+      var btn = it.visto ? '<button class="mini-btn gris">Watched</button>' :
+        it.enLista ? '<button class="mini-btn gris">On the list</button>' :
+        '<button class="mini-btn" onclick="agregar(' + i + ', this)">Add</button>';
+      var img = it.poster ? '<img loading="lazy" src="' + esc(it.poster) + '" onload="this.classList.add(\'ok\')" onerror="this.remove()">' : '';
       return '<div class="row" style="cursor:default"><div class="poster" style="background:var(--fill)">' + img + '</div>' +
         '<div class="r-main"><div class="r-title">' + esc(it.label.split(' · ')[0]) + '</div>' +
-        '<div class="r-sub">' + esc(it.tipo + (it.anio ? ' · ' + it.anio : '')) + '</div></div>' + btn + '</div>';
+        '<div class="r-sub">' + esc(catEn(it.tipo) + (it.anio ? ' · ' + it.anio : '')) + '</div></div>' + btn + '</div>';
     }).join('');
-    html += '</div><div class="accion-azul" onclick="agregarTalCual()">Agregar “' + esc(texto) + '” tal cual</div>';
+    html += '</div><div class="accion-azul" onclick="agregarTalCual()">Add “' + esc(texto) + '” as typed</div>';
     $('sheet-buscar').innerHTML = html;
     ST.resultados = items; ST.textoBusq = texto;
   }).catch(function (err) {
-    $('sheet-buscar').innerHTML = '<div class="grabber"></div><div class="conf-msg" style="padding:20px 0">⚠️ ' + esc(err.message) + '</div>';
+    $('sheet-buscar').innerHTML = '<div class="grabber"></div><div class="conf-msg" style="padding:20px 0">⚠️ ' + esc(errEn(err.message)) + '</div>';
   });
 }
 function agregar(i, btn) {
@@ -752,17 +805,17 @@ function agregar(i, btn) {
   btn.textContent = '…'; btn.disabled = true;
   api('agregar', { t: it.t, ref: it.ref, quien: miNombre() }).then(function (out) {
     btn.textContent = '✓'; btn.classList.add('gris');
-    toast('＋ ' + it.t + ' agregada');
+    toast('＋ ' + it.t + ' added');
     limpiarBusqueda();
     refrescar(); cerrarHojas();
-  }).catch(function (err) { btn.textContent = 'Añadir'; btn.disabled = false; toast('⚠️ ' + err.message); });
+  }).catch(function (err) { btn.textContent = 'Add'; btn.disabled = false; toast('⚠️ ' + errEn(err.message)); });
 }
 function agregarTalCual() {
   var texto = ST.textoBusq;
   cerrarHojas();
   api('agregar', { t: texto, ref: '', quien: miNombre() }).then(function () {
-    toast('＋ ' + texto + ' agregada'); limpiarBusqueda(); refrescar();
-  }).catch(function (err) { toast('⚠️ ' + err.message); });
+    toast('＋ ' + texto + ' added'); limpiarBusqueda(); refrescar();
+  }).catch(function (err) { toast('⚠️ ' + errEn(err.message)); });
 }
 document.querySelectorAll('#seg-lista button').forEach(function (b) {
   b.onclick = function () {
@@ -776,7 +829,7 @@ function pintarVistos() {
   var vs = ST.datos.vistos.slice().sort(function (a, b) { return (b.fecha || '') < (a.fecha || '') ? -1 : 1; });
   var html = '', mesAct = '';
   vs.forEach(function (v, i) {
-    var mes = v.fecha ? MES_C[Number(v.fecha.substring(5, 7)) - 1] + (v.fecha.substring(0, 4) !== String(new Date().getFullYear()) ? ' ' + v.fecha.substring(0, 4) : '') : 'Sin fecha';
+    var mes = v.fecha ? MES_C[Number(v.fecha.substring(5, 7)) - 1] + (v.fecha.substring(0, 4) !== String(new Date().getFullYear()) ? ' ' + v.fecha.substring(0, 4) : '') : 'No date';
     if (mes !== mesAct) {
       if (mesAct) html += '</div>';
       html += '<div class="section-h">' + mes + '</div><div class="group">';
@@ -785,26 +838,26 @@ function pintarVistos() {
     var chips = ST.datos.personas.map(function (n, pi) {
       var nota = (v.notas || {})[n];
       if (nota) return '<span class="chip"><b>' + esc(n.charAt(0)) + '</b> ' + nota + '</span>';
-      return '<span class="chip pend">' + (Number(ST.quien) === pi ? 'Califícala' : esc(n.charAt(0)) + ' –') + '</span>';
+      return '<span class="chip pend">' + (Number(ST.quien) === pi ? 'Rate it' : esc(n.charAt(0)) + ' –') + '</span>';
     }).join('');
     html += '<div class="row" onclick="abrirNota(' + i + ')">' + posterHTML(v) +
       '<div class="r-main"><div class="r-title">' + esc(v.t) + '</div>' +
-      '<div class="r-sub">Vista el ' + fechaCorta(v.fecha) + (v.veces > 1 ? ' · ↩ ' + v.veces + ' veces' : '') + '</div></div>' +
+      '<div class="r-sub">Watched ' + fechaCorta(v.fecha) + (v.veces > 1 ? ' · ↩ ' + v.veces + ' times' : '') + '</div></div>' +
       '<div class="chips">' + chips + '</div></div>';
     v._i = i;
   });
   if (mesAct) html += '</div>';
-  if (!html) html = '<div class="vacio"><div class="emoji">🍿</div><b>Todavía nada</b>Cuando marquen algo como visto, aparece aquí para calificarlo.</div>';
+  if (!html) html = '<div class="vacio"><div class="emoji">🍿</div><b>Nothing yet</b>When something is marked as watched, it shows up here to rate.</div>';
   ST.vistosOrden = vs;
   $('vistos-secs').innerHTML = html;
 }
 /** Hoja de calificación genérica (sirve para Vistos y para episodios). */
 function hojaNota(op) {
   var yo = miNombre();
-  var html = '<div class="grabber"></div><div class="rate-q">¿Qué nota le das, ' + esc(yo) + '?</div>' +
+  var html = '<div class="grabber"></div><div class="rate-q">Your rating, ' + esc(yo) + '?</div>' +
     '<div class="rate-sub">' + esc(op.sub) + '</div><div class="rate-grid" id="rate-grid">';
   for (var n = 1; n <= 10; n++) html += '<button class="' + (n === op.actual ? 'sel' : '') + '" data-v="' + n + '">' + n + '</button>';
-  html += '</div><button class="btn primary" id="btn-nota" ' + (op.actual ? '' : 'disabled') + '>Guardar nota</button>' + (op.extra || '');
+  html += '</div><button class="btn primary" id="btn-nota" ' + (op.actual ? '' : 'disabled') + '>Save rating</button>' + (op.extra || '');
   $('sheet-nota').innerHTML = html;
   abrirHoja('sheet-nota');
   var sel = op.actual || 0;
@@ -817,10 +870,10 @@ function hojaNota(op) {
   });
   $('btn-nota').onclick = function () {
     if (!sel) return;
-    this.textContent = 'Guardando…';
+    this.textContent = 'Saving…';
     api('nota', { clave: op.clave, p: Number(ST.quien), valor: sel }).then(function () {
       cerrarHojas(); op.alGuardar(sel);
-    }).catch(function (err) { $('btn-nota').textContent = 'Guardar nota'; toast('⚠️ ' + err.message); });
+    }).catch(function (err) { $('btn-nota').textContent = 'Save rating'; toast('⚠️ ' + errEn(err.message)); });
   };
 }
 function abrirNota(i) {
@@ -828,21 +881,21 @@ function abrirNota(i) {
   if (!v) return;
   var yo = miNombre();
   hojaNota({
-    sub: v.t + ' · vista el ' + fechaCorta(v.fecha),
+    sub: v.t + ' · watched ' + fechaCorta(v.fecha),
     actual: (v.notas || {})[yo] || 0,
     clave: 'v|' + (v.ref || v.t),
-    extra: '<div class="accion-azul" onclick="volverAVer(' + i + ')">↩&nbsp; Volver a ver (regresa a la lista)</div>',
-    alGuardar: function (sel) { v.notas = v.notas || {}; v.notas[yo] = sel; pintarVistos(); toast('⭐ ' + sel + ' para ' + v.t); }
+    extra: '<div class="accion-azul" onclick="volverAVer(' + i + ')">↩&nbsp; Watch again (back to the list)</div>',
+    alGuardar: function (sel) { v.notas = v.notas || {}; v.notas[yo] = sel; pintarVistos(); toast('⭐ ' + sel + ' for ' + v.t); }
   });
 }
 function volverAVer(i) {
   var v = ST.vistosOrden[i];
-  confirmar('¿Volver a verla?', '“' + v.t + '” regresa a la lista de pendientes.', '↩ Volver a ver').then(function (si) {
+  confirmar('Watch it again?', '“' + v.t + '” goes back to the watch list.', '↩ Watch again').then(function (si) {
     if (!si) return;
     cerrarHojas();
     api('volver', { ref: v.ref, t: v.t }).then(function () {
-      toast('↩ ' + v.t + ' de vuelta en la lista'); refrescar();
-    }).catch(function (err) { toast('⚠️ ' + err.message); });
+      toast('↩ ' + v.t + ' back on the list'); refrescar();
+    }).catch(function (err) { toast('⚠️ ' + errEn(err.message)); });
   });
 }
 
@@ -850,8 +903,8 @@ function volverAVer(i) {
 function pintarGeneros() {
   var gs = {};
   ST.datos.lista.forEach(function (it) { (it.gen || []).forEach(function (g) { gs[g] = 1; }); });
-  $('f-genero').innerHTML = '<option value="">Cualquiera</option>' +
-    Object.keys(gs).sort().map(function (g) { return '<option>' + esc(g) + '</option>'; }).join('');
+  $('f-genero').innerHTML = '<option value="">Any</option>' +
+    Object.keys(gs).sort().map(function (g) { return '<option value="' + esc(g) + '">' + esc(genEn(g)) + '</option>'; }).join('');
 }
 function veible(it) {
   var e = it.estado || '';
@@ -875,23 +928,23 @@ function elegir() {
   var ultima = localStorage.getItem('wl_ruleta');
   var pool = cands.length > 1 ? cands.filter(function (it) { return (it.ref || it.t) !== ultima; }) : cands;
   if (!pool.length) {
-    $('pick-zona').innerHTML = '<div class="vacio" style="padding:30px"><div class="emoji">😕</div><b>Nada cumple esos filtros</b>Prueba con menos filtros.</div>';
+    $('pick-zona').innerHTML = '<div class="vacio" style="padding:30px"><div class="emoji">😕</div><b>Nothing matches those filters</b>Try loosening them a bit.</div>';
     return;
   }
   var it = pool[Math.floor(Math.random() * pool.length)];
   localStorage.setItem('wl_ruleta', it.ref || it.t);
   var est = estadoInfo(it);
-  var sub = it.cat === 'Serie' ? (it.sigue ? 'Sigue: ' + it.sigue : 'Serie') + (it.epDur ? ' · ' + it.epDur + ' min por episodio' : '') :
+  var sub = it.cat === 'Serie' ? (it.sigue ? 'Next: ' + it.sigue : 'Show') + (it.epDur ? ' · ' + it.epDur + ' min per episode' : '') :
     [it.anio, durTexto(it.dur)].filter(Boolean).join(' · ');
   $('pick-zona').innerHTML = '<div class="pick"><div class="sheet-head" style="margin-bottom:10px">' + posterHTML(it, true) +
     '<div class="info" style="justify-content:center"><div class="sheet-title">👉 ' + esc(it.t) + '</div>' +
-    '<div class="sheet-meta">' + esc(sub) + (it.gen && it.gen.length ? ' · ' + esc(it.gen.slice(0, 2).join(', ')) : '') + '</div>' +
-    (it.punt ? '<div class="sheet-meta">⭐ ' + it.punt.toFixed(1) + ' en TMDB</div>' : '') +
+    '<div class="sheet-meta">' + esc(sub) + (it.gen && it.gen.length ? ' · ' + esc(gensEn(it.gen).slice(0, 2).join(', ')) : '') + '</div>' +
+    (it.punt ? '<div class="sheet-meta">⭐ ' + it.punt.toFixed(1) + ' on TMDB</div>' : '') +
     '<div class="r-status ' + est.cls + '"><span class="dot"></span>' + esc(est.txt) + '</div></div></div>' +
     (it.sinop ? '<div class="sinopsis" style="margin-bottom:12px">' + esc(it.sinop) + '</div>' : '') +
-    (it.trailer ? '<button class="btn primary" style="margin-bottom:10px" onclick="window.open(\'' + esc(it.trailer) + '\')">▶&nbsp; Ver tráiler</button>' : '') +
-    '<button class="btn gray" onclick="elegir()">🎲&nbsp; Otra opción</button>' +
-    '<div class="pick-n">Elegida entre ' + cands.length + (cands.length === 1 ? ' opción' : ' opciones') + '</div></div>';
+    (it.trailer ? '<button class="btn primary" style="margin-bottom:10px" onclick="window.open(\'' + esc(it.trailer) + '\')">▶&nbsp; Watch trailer</button>' : '') +
+    '<button class="btn gray" onclick="elegir()">🎲&nbsp; Another pick</button>' +
+    '<div class="pick-n">Picked from ' + cands.length + (cands.length === 1 ? ' option' : ' options') + '</div></div>';
 }
 
 /* ================= Estrenos / Recientes / Recomendadas ================= */
@@ -917,7 +970,7 @@ function cargarEstTab() {
   $('est-zona').innerHTML = '<div class="card-grid"><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div><div class="sk sk-card"></div></div>';
   var orden = (seg === 'recos') ? api('recomendadas', { terror: terrorOn() }) : api('cartelera', { tipo: seg, terror: terrorOn() });
   orden.then(function (out) { ST.cache[k] = out; if (ST.estSeg === seg) pintarEst(out); })
-    .catch(function (err) { $('est-zona').innerHTML = '<div class="vacio"><div class="emoji">⚠️</div><b>No se pudo cargar</b>' + esc(err.message) + '</div>'; });
+    .catch(function (err) { $('est-zona').innerHTML = '<div class="vacio"><div class="emoji">⚠️</div><b>Could not load</b>' + esc(errEn(err.message)) + '</div>'; });
 }
 function cardPoster(it) {
   var h = 0, t = String(it.t || '');
@@ -930,30 +983,30 @@ function pintarEst(out) {
   var seg = ST.estSeg, items = out.items || [];
   var html = '';
   if (seg === 'recos') {
-    if (out.segun && out.segun.length) html += '<div class="r-sub" style="margin:0 2px 10px;white-space:normal">Según lo que más les gustó: ' + esc(out.segun.join(', ')) + (out.estadoMl ? '<br>' + esc(out.estadoMl) : '') + '</div>';
+    if (out.segun && out.segun.length) html += '<div class="r-sub" style="margin:0 2px 10px;white-space:normal">Based on what you both loved: ' + esc(out.segun.join(', ')) + (out.estadoMl ? '<br>' + esc(mlEn(out.estadoMl)) : '') + '</div>';
   }
   if (!items.length) {
-    html += '<div class="vacio"><div class="emoji">' + (seg === 'recos' ? '💡' : '🍿') + '</div><b>Nada por ahora</b>' +
-      (seg === 'recos' ? 'Califiquen lo que vean y aquí aparecen sugerencias a su medida.' : 'No hay estrenos en este período.') + '</div>';
+    html += '<div class="vacio"><div class="emoji">' + (seg === 'recos' ? '💡' : '🍿') + '</div><b>Nothing for now</b>' +
+      (seg === 'recos' ? 'Rate what you watch and tailored picks will show up here.' : 'No releases in this window.') + '</div>';
   } else {
     html += '<div class="card-grid">' + items.map(function (it, i) {
       var sub;
       if (seg === 'recos') {
-        sub = (it.losDos ? '<b>Los dos: ' + it.losDos.toFixed(1) + '</b> · ' : '') + '⭐ ' + it.punt +
-          (it.porque && it.porque.length ? '<br>Porque les gustó ' + esc(it.porque.join(', ')) : '') +
-          (it.razones && it.razones.length ? '<br>Les suele gustar: ' + esc(it.razones.join(', ')) : '');
+        sub = (it.losDos ? '<b>You two: ' + it.losDos.toFixed(1) + '</b> · ' : '') + '⭐ ' + it.punt +
+          (it.porque && it.porque.length ? '<br>Because you liked ' + esc(it.porque.join(', ')) : '') +
+          (it.razones && it.razones.length ? '<br>Right up your alley: ' + esc(it.razones.map(razonEn).join(', ')) : '');
       } else {
         var d = it.dias;
         sub = it.fecha ? esc(fechaCorta(it.fecha)) + ' · ' + (seg === 'recientes'
-          ? (d === 0 ? 'hoy' : 'hace ' + (-d) + (d === -1 ? ' día' : ' días'))
-          : (d === 0 ? '¡hoy!' : 'faltan ' + d + (d === 1 ? ' día' : ' días'))) : 'Sin fecha';
+          ? (d === 0 ? 'today' : (-d) + (d === -1 ? ' day ago' : ' days ago'))
+          : (d === 0 ? 'today!' : d + (d === 1 ? ' day to go' : ' days to go'))) : 'No date';
         if (it.punt) sub += '<br>⭐ ' + it.punt;
       }
       return '<div class="mcard">' + cardPoster(it) + '<div class="pad"><div class="r-title">' + esc(it.nombre || it.t) + '</div>' +
         '<div class="nota-prev">' + sub + '</div>' +
-        '<button class="btn primary" onclick="anadirEst(' + i + ', this)">＋ Añadir</button></div></div>';
+        '<button class="btn primary" onclick="anadirEst(' + i + ', this)">＋ Add</button></div></div>';
     }).join('') + '</div>';
-    if (out.ocultas) html += '<div class="pick-n" style="margin-top:14px">' + out.ocultas + ' de terror ocultas (activa el interruptor para verlas)</div>';
+    if (out.ocultas) html += '<div class="pick-n" style="margin-top:14px">' + out.ocultas + ' horror title' + (out.ocultas === 1 ? '' : 's') + ' hidden (flip the switch to show them)</div>';
   }
   $('est-zona').innerHTML = html;
 }
@@ -964,12 +1017,13 @@ function anadirEst(i, btn) {
   btn.textContent = '…'; btn.disabled = true;
   vibrar();
   api('agregar', { t: it.t, ref: it.ref, quien: miNombre() }).then(function () {
-    btn.textContent = '✓ En la lista'; btn.classList.remove('primary'); btn.classList.add('gray');
+    btn.textContent = '✓ On the list'; btn.classList.remove('primary'); btn.classList.add('gray');
     toast('＋ ' + (it.nombre || it.t)); refrescar();
   }).catch(function (err) {
-    btn.textContent = /^Ya /.test(err.message) ? err.message : '＋ Añadir';
-    btn.disabled = /^Ya /.test(err.message);
-    if (!/^Ya /.test(err.message)) toast('⚠️ ' + err.message);
+    var ya = /^Ya /.test(err.message);
+    btn.textContent = ya ? errEn(err.message) : '＋ Add';
+    btn.disabled = ya;
+    if (!ya) toast('⚠️ ' + errEn(err.message));
   });
 }
 
@@ -981,7 +1035,7 @@ function seriesConTemporadas() {
 function pintarEpisodios() {
   var series = seriesConTemporadas();
   if (!series.length) {
-    $('epi-zona').innerHTML = '<div class="vacio"><div class="emoji">📺</div><b>No hay series en la lista</b>Agrega una serie en la pestaña Lista y aquí aparecen sus episodios.</div>';
+    $('epi-zona').innerHTML = '<div class="vacio"><div class="emoji">📺</div><b>No shows on the list</b>Add a show in the List tab and its episodes will show up here.</div>';
     return;
   }
   var it = series.find(function (x) { return x.ref === ST.epSerie; }) || series[0];
@@ -990,7 +1044,7 @@ function pintarEpisodios() {
     var m = String(it.sigue || '').match(/^T(\d+)/);
     ST.epTemp = m ? Number(m[1]) : it.temporadas[0].n;
   }
-  var html = '<div class="group"><div class="set-row"><b style="font-weight:600;overflow:hidden;text-overflow:ellipsis">Serie</b>' +
+  var html = '<div class="group"><div class="set-row"><b style="font-weight:600;overflow:hidden;text-overflow:ellipsis">Show</b>' +
     '<span class="set-val"><select id="sel-serie">' + series.map(function (x) {
       return '<option value="' + esc(x.ref) + '"' + (x.ref === it.ref ? ' selected' : '') + '>' + esc(x.t) + '</option>';
     }).join('') + '</select></span></div>' +
@@ -1009,7 +1063,7 @@ function pintarProgresoEpi(it) {
   var tot = it.liberados || 0, v = it.vistosEp || 0;
   var pct = tot ? Math.min(100, Math.round(v / tot * 100)) : 0;
   $('epi-prog').innerHTML = '<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--secondary);margin-bottom:6px">' +
-    '<span>' + v + ' de ' + (tot || '?') + ' episodios' + (it.sigue ? ' · sigue: ' + esc(it.sigue) : '') + '</span><span>' + pct + ' %</span></div>' +
+    '<span>' + v + ' of ' + (tot || '?') + ' episodes' + (it.sigue ? ' · next: ' + esc(it.sigue) : '') + '</span><span>' + pct + ' %</span></div>' +
     '<div class="progress"><i style="width:' + pct + '%"></i></div>';
 }
 function elegirTemp(n) { ST.epTemp = n; pintarEpisodios(); }
@@ -1018,7 +1072,7 @@ function cargarTemporada() {
   var pinta = function (eps) { if (ST.epSerie === ref && ST.epTemp === t) pintarEps(eps); };
   if (ST.epCache[k]) return pinta(ST.epCache[k]);
   api('temporada', { ref: ref, t: t }).then(function (out) { ST.epCache[k] = out.eps || []; pinta(ST.epCache[k]); })
-    .catch(function (err) { $('eps-zona').innerHTML = '<div class="vacio"><div class="emoji">⚠️</div>' + esc(err.message) + '</div>'; });
+    .catch(function (err) { $('eps-zona').innerHTML = '<div class="vacio"><div class="emoji">⚠️</div>' + esc(errEn(err.message)) + '</div>'; });
 }
 function pintarEps(eps) {
   var yo = miNombre();
@@ -1027,18 +1081,18 @@ function pintarEps(eps) {
       ? '<span class="check' + (ep.visto ? ' on' : '') + '" onclick="toggleEp(' + i + ', event)">' +
         (ep.visto ? '<svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 7.5 3 3L11.5 4"/></svg>' : '') + '</span>'
       : '<span class="check" style="border-style:dashed;cursor:default"></span>';
-    var sub = [ep.fecha ? fechaCorta(ep.fecha) : 'sin fecha', ep.min ? ep.min + ' min' : '', ep.punt ? '⭐ ' + ep.punt : ''].filter(Boolean).join(' · ');
+    var sub = [ep.fecha ? fechaCorta(ep.fecha) : 'no date', ep.min ? ep.min + ' min' : '', ep.punt ? '⭐ ' + ep.punt : ''].filter(Boolean).join(' · ');
     var chip = '';
     if (ep.visto) {
       var nota = (ep.notas || {})[yo];
-      chip = '<span class="chip' + (nota ? '' : ' pend') + '" onclick="notaEp(' + i + ', event)">' + (nota ? '<b>' + esc(yo.charAt(0)) + '</b> ' + nota : 'Nota') + '</span>';
+      chip = '<span class="chip' + (nota ? '' : ' pend') + '" onclick="notaEp(' + i + ', event)">' + (nota ? '<b>' + esc(yo.charAt(0)) + '</b> ' + nota : 'Rate') + '</span>';
     }
     return '<div class="row" style="cursor:default' + (ep.salio ? '' : ';opacity:.45') + '">' + marca +
-      '<div class="r-main" style="margin-left:4px"><div class="r-title" style="font-weight:500">' + ep.e + '. ' + esc(ep.nombre || 'Episodio ' + ep.e) + '</div>' +
+      '<div class="r-main" style="margin-left:4px"><div class="r-title" style="font-weight:500">' + ep.e + '. ' + esc(ep.nombre || 'Episode ' + ep.e) + '</div>' +
       '<div class="r-sub">' + esc(sub) + '</div></div>' + chip + '</div>';
   }).join('') + '</div>';
   if (eps.some(function (ep) { return ep.salio && !ep.visto; })) {
-    html += '<button class="btn gray" style="margin-top:14px" onclick="marcarTemp(this)">✓&nbsp; Marcar toda la T' + ST.epTemp + ' como vista</button>';
+    html += '<button class="btn gray" style="margin-top:14px" onclick="marcarTemp(this)">✓&nbsp; Mark all of season ' + ST.epTemp + ' watched</button>';
   }
   $('eps-zona').innerHTML = html;
 }
@@ -1054,7 +1108,7 @@ function toggleEp(i, ev) {
   api('epVisto', { key: key, visto: ep.visto, nombre: ep.nombre, fecha: ep.fecha, min: ep.min }).then(function (out) {
     var it = itemSerieActual();
     if (it) { it.vistosEp = out.vistosEp; it.sigue = ''; pintarProgresoEpi(it); pintarLista(); }
-  }).catch(function (err) { ep.visto = !ep.visto; pintarEps(eps); toast('⚠️ ' + err.message); });
+  }).catch(function (err) { ep.visto = !ep.visto; pintarEps(eps); toast('⚠️ ' + errEn(err.message)); });
 }
 function notaEp(i, ev) {
   if (ev) ev.stopPropagation();
@@ -1072,15 +1126,15 @@ function notaEp(i, ev) {
 function marcarTemp(btn) {
   var eps = ST.epCache[ST.epSerie + ':' + ST.epTemp];
   var faltan = eps.filter(function (ep) { return ep.salio && !ep.visto; });
-  btn.textContent = 'Guardando…'; btn.disabled = true;
+  btn.textContent = 'Saving…'; btn.disabled = true;
   api('epTemp', { ref: ST.epSerie, t: ST.epTemp, eps: faltan.map(function (ep) { return { e: ep.e, nombre: ep.nombre, fecha: ep.fecha, min: ep.min }; }) })
     .then(function (out) {
       faltan.forEach(function (ep) { ep.visto = true; });
       var it = itemSerieActual();
       if (it) { it.vistosEp = out.vistosEp; it.sigue = ''; pintarProgresoEpi(it); pintarLista(); }
       pintarEps(eps);
-      toast('✓ T' + ST.epTemp + ' completa');
-    }).catch(function (err) { btn.textContent = '✓ Marcar toda la temporada'; btn.disabled = false; toast('⚠️ ' + err.message); });
+      toast('✓ Season ' + ST.epTemp + ' done');
+    }).catch(function (err) { btn.textContent = '✓ Mark whole season'; btn.disabled = false; toast('⚠️ ' + errEn(err.message)); });
 }
 
 /* ================= Analítica ================= */
@@ -1122,23 +1176,23 @@ function abrirAnalitica() {
   lista.forEach(function (x) { (x.plat || []).forEach(function (pp) { plats.push(pp); }); if (x.propuso) propone.push(x.propuso); });
   vistos.forEach(function (x) { if (x.fecha) meses.push(MES_C[Number(x.fecha.substring(5, 7)) - 1].substring(0, 3) + ' ' + x.fecha.substring(2, 4)); });
 
-  var html = '<div class="grabber"></div><div class="conf-title" style="font-size:20px;margin-bottom:14px">📊 Nuestra analítica</div>' +
+  var html = '<div class="grabber"></div><div class="conf-title" style="font-size:20px;margin-bottom:14px">📊 Our analytics</div>' +
     '<div class="tiles">' +
-    '<div class="tile"><div class="l">Por ver</div><div class="v">' + lista.length + '</div><div class="d">' + pelis + (pelis === 1 ? ' película' : ' películas') + ' · ' + series + (series === 1 ? ' serie' : ' series') + '</div></div>' +
-    '<div class="tile"><div class="l">Horas para verlo todo</div><div class="v">' + Math.round(minPorVer / 60) + ' h</div><div class="d">≈ ' + (minPorVer / 60 / 24).toFixed(1) + ' días seguidos</div></div>' +
-    '<div class="tile"><div class="l">Ya vistos</div><div class="v">' + vistos.length + '</div><div class="d">' + Math.round(minVistos / 60) + ' h frente a la pantalla</div></div>' +
-    '<div class="tile"><div class="l">En cines / por estrenar</div><div class="v">' + proximos + '</div><div class="d">de nuestra lista</div></div>' +
+    '<div class="tile"><div class="l">To watch</div><div class="v">' + lista.length + '</div><div class="d">' + pelis + (pelis === 1 ? ' movie' : ' movies') + ' · ' + series + (series === 1 ? ' show' : ' shows') + '</div></div>' +
+    '<div class="tile"><div class="l">Hours to watch it all</div><div class="v">' + Math.round(minPorVer / 60) + ' h</div><div class="d">≈ ' + (minPorVer / 60 / 24).toFixed(1) + ' days straight</div></div>' +
+    '<div class="tile"><div class="l">Watched</div><div class="v">' + vistos.length + '</div><div class="d">' + Math.round(minVistos / 60) + ' h of screen time</div></div>' +
+    '<div class="tile"><div class="l">In theaters / upcoming</div><div class="v">' + proximos + '</div><div class="d">from our list</div></div>' +
     d.personas.map(function (n) {
-      return '<div class="tile"><div class="l">Promedio de ' + esc(n) + (n === yo ? ' (tú)' : '') + '</div><div class="v">⭐ ' + prom(n) + '</div><div class="d">en lo calificado</div></div>';
+      return '<div class="tile"><div class="l">' + esc(n) + "'s average" + (n === yo ? ' (you)' : '') + '</div><div class="v">⭐ ' + prom(n) + '</div><div class="d">across their ratings</div></div>';
     }).join('') +
-    '<div class="tile"><div class="l">Coinciden (±1 punto)</div><div class="v">' + (ambos.length ? acuerdo + ' de ' + ambos.length : '–') + '</div><div class="d">de lo que ambos calificaron</div></div>' +
+    '<div class="tile"><div class="l">In sync (±1 point)</div><div class="v">' + (ambos.length ? acuerdo + ' of ' + ambos.length : '–') + '</div><div class="d">of what you both rated</div></div>' +
     '</div>' +
-    barras('Géneros favoritos', cuenta(generos)) +
-    barras('Por década', cuenta(decadas)) +
-    barras('Dónde está lo pendiente', cuenta(plats)) +
-    barras('Quién propone', cuenta(propone)) +
-    barras('Vistos por mes', cuenta(meses)) +
-    '<div class="pick-n" style="margin-top:16px">La analítica completa (con el modelo de gustos) vive en la hoja de cálculo.</div>';
+    barras('Top genres', cuenta(generos.map(genEn))) +
+    barras('By decade', cuenta(decadas)) +
+    barras('Where to stream it', cuenta(plats)) +
+    barras('Who proposes', cuenta(propone)) +
+    barras('Watched by month', cuenta(meses)) +
+    '<div class="pick-n" style="margin-top:16px">The full analytics (taste model included) lives in the spreadsheet.</div>';
   $('sheet-analitica').innerHTML = html;
   abrirHoja('sheet-analitica');
 }
@@ -1146,14 +1200,14 @@ function abrirAnalitica() {
 /* ================= Ajustes (quién soy + notificaciones) ================= */
 function abrirAjustes() {
   var yo = Number(ST.quien);
-  var html = '<div class="grabber"></div><div class="conf-title" style="font-size:20px;margin-bottom:14px">Ajustes</div>' +
-    '<div class="group"><div class="set-row">¿Quién usa este celular?<span style="display:flex;gap:8px">' +
+  var html = '<div class="grabber"></div><div class="conf-title" style="font-size:20px;margin-bottom:14px">Settings</div>' +
+    '<div class="group"><div class="set-row">Who uses this phone?<span style="display:flex;gap:8px">' +
     ST.datos.personas.map(function (n, i) {
       return '<button class="schip' + (i === yo ? ' sel' : '') + '" onclick="cambiarQuien(' + i + ')">' + esc(n) + '</button>';
     }).join('') + '</span></div>' +
-    '<div class="set-row">Notificaciones en este celular <span class="switch" id="sw-push"><i></i></span></div></div>' +
-    '<div class="pick-n" style="margin:10px 2px 0;text-align:left">Con las notificaciones encendidas les avisa aquí cuando algo pase a Vistos (para calificarlo), cuando algo llegue a sus plataformas o al cine, y un dato curioso los viernes. ' +
-    (ST.demo ? 'En modo demo está apagado.' : '') + '</div>';
+    '<div class="set-row">Notifications on this phone <span class="switch" id="sw-push"><i></i></span></div></div>' +
+    '<div class="pick-n" style="margin:10px 2px 0;text-align:left">With notifications on, this phone gets an alert when something moves to Watched (to rate it), when a title lands on your platforms or in theaters, and a fun fact on Fridays. ' +
+    (ST.demo ? 'They are off in demo mode.' : '') + '</div>';
   $('sheet-ajustes').innerHTML = html;
   abrirHoja('sheet-ajustes');
   var sw = $('sw-push');
@@ -1167,7 +1221,7 @@ function cambiarQuien(i) {
   ST.quien = String(i);
   localStorage.setItem('wl_quien', ST.quien);
   cerrarHojas(); pintarTodo();
-  toast('Hola, ' + miNombre() + ' 👋');
+  toast('Hey, ' + miNombre() + ' 👋');
 }
 
 /* ================= Notificaciones push (Firebase Cloud Messaging) ================= */
@@ -1189,7 +1243,7 @@ function cargarFirebase() {
       var sc = document.createElement('script');
       sc.src = 'https://www.gstatic.com/firebasejs/10.12.2/' + f;
       sc.onload = function () { if (!--falta) res(); };
-      sc.onerror = function () { rej(new Error('No se pudo cargar Firebase')); };
+      sc.onerror = function () { rej(new Error('Could not load Firebase')); };
       document.head.appendChild(sc);
     });
   }).then(function () {
@@ -1205,27 +1259,31 @@ function tokenPush() {
   });
 }
 function activarPush(sw) {
-  if (ST.demo) { toast('En modo demo no hay notificaciones'); return; }
+  if (ST.demo) { toast('No notifications in demo mode'); return; }
   if (!('Notification' in window)) {
-    toast('📱 Primero agrega la app a la pantalla de inicio y ábrela desde ahí');
+    toast('📱 Add the app to your home screen first and open it from there');
     return;
   }
   if (!pushPosible()) {
-    toast('Falta configurar Firebase (Parte E del LEEME)');
+    toast('Firebase is not set up yet (Part E of the README)');
+    return;
+  }
+  if ('Notification' in window && Notification.permission === 'denied') {
+    toast('Notifications are blocked for this app — enable them in your phone settings');
     return;
   }
   Notification.requestPermission().then(function (perm) {
-    if (perm !== 'granted') { toast('Sin permiso no hay notificaciones 😅'); return; }
-    sw.classList.add('on');
+    if (perm !== 'granted') { toast('No permission, no notifications 😅'); return; }
+    if (sw) sw.classList.add('on');
     tokenPush().then(function (tk) {
-      if (!tk) throw new Error('No llegó el token');
+      if (!tk) throw new Error('The token never arrived');
       return api('push', { token: tk, quien: miNombre() });
     }).then(function () {
       localStorage.setItem('wl_push', '1');
-      toast('🔔 Notificaciones encendidas');
+      toast('🔔 Notifications on');
     }).catch(function (err) {
-      sw.classList.remove('on');
-      toast('⚠️ ' + err.message);
+      if (sw) sw.classList.remove('on');
+      toast('⚠️ ' + errEn(err.message));
     });
   });
 }
@@ -1234,8 +1292,21 @@ function desactivarPush() {
   tokenPush().then(function (tk) {
     if (tk) return api('push', { token: tk, activar: false });
   }).catch(function () { });
-  toast('🔕 Notificaciones apagadas');
+  toast('🔕 Notifications off');
 }
+/** La primera vez que todo está listo, ofrece encender las notificaciones. */
+function ofrecerPush() {
+  if (ST.demo || !pushPosible()) return;
+  if (!('Notification' in window) || Notification.permission !== 'default') return;
+  try { if (localStorage.getItem('wl_push_preg')) return; } catch (e) { return; }
+  setTimeout(function () {
+    try { localStorage.setItem('wl_push_preg', '1'); } catch (e) { }
+    confirmar('🔔 Do you wish to get notifications?',
+      'An alert when something moves to Watched (so you can rate it), when a title from the list lands on your platforms or in theaters, and a fun fact on Fridays. You can change this anytime in ⚙️ Settings.',
+      'Turn them on').then(function (ok) { if (ok) activarPush(null); });
+  }, 1200);
+}
+
 /** Al abrir la app, refresca el registro en silencio (los tokens caducan solos). */
 function refrescarPush() {
   if (!pushActivo() || !pushPosible()) return;
@@ -1266,12 +1337,12 @@ function abrirWrapped() {
   var pedir = ST.wrapCache ? Promise.resolve(ST.wrapCache) : api('wrapped', {});
   pedir.then(function (out) {
     ST.wrapCache = out;
-    if (!out.w) { toast('Aún no hay nada visto este año 🤷'); return; }
+    if (!out.w) { toast('Nothing watched this year yet 🤷'); return; }
     WR.slides = armarWrapped(out.w);
     WR.i = 0;
     pintarWrapped();
     $('wrapped').classList.add('open');
-  }).catch(function (err) { toast('⚠️ ' + err.message); });
+  }).catch(function (err) { toast('⚠️ ' + errEn(err.message)); });
 }
 var MES_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 function feEn(iso) {
@@ -1324,8 +1395,8 @@ function armarWrapped(w) {
            (w.episodios ? ' · ' + w.episodios + ' episodes' : '') });
   if (w.minutos) pon({ e: '⏱', num: Math.round(w.minutos / 60), suf: ' h', t: 'of screen time together',
         s: 'That\'s ≈ ' + (w.minutos / 60 / 24).toFixed(1) + ' days straight. No regrets' });
-  if (w.topGeneros && w.topGeneros.length) pon({ e: '🎭', big: w.topGeneros[0], t: 'your genre of the year',
-        s: w.topGeneros.length > 1 ? 'With ' + w.topGeneros.slice(1).join(' and ') + ' close behind' : '' });
+  if (w.topGeneros && w.topGeneros.length) pon({ e: '🎭', big: genEn(w.topGeneros[0]), t: 'your genre of the year',
+        s: w.topGeneros.length > 1 ? 'With ' + gensEn(w.topGeneros.slice(1)).join(' and ') + ' close behind' : '' });
   if (w.mesTop !== null && w.mesTop !== undefined) pon({ e: '📅', big: MES_EN[w.mesTop], t: 'your biggest month',
         s: w.mesTopN + ' titles in ' + MES_EN[w.mesTop] + ' alone' });
   if (w.nocheTop) pon({ e: '🌙', big: feEn(w.nocheTop.fecha), t: 'a night to remember',
@@ -1348,7 +1419,7 @@ function armarWrapped(w) {
           s: props.map(function (k) { return k + ': ' + w.propuestas[k]; }).join(' · ') });
   }
   pon({ e: pers.e, big: pers.nombre, t: 'your watching personality', s: pers.frase +
-        (pers.gen ? '. Powered by ' + pers.gen.toLowerCase() : '') });
+        (pers.gen ? '. Powered by ' + genEn(pers.gen).toLowerCase() : '') });
   pon({ tipo: 'tarjeta', t: 'WATCH LIST · WRAPPED ' + w.anio, w: w, pers: pers,
         s: 'Your whole year, on one card' });
   return sl;
@@ -1381,7 +1452,7 @@ function pintarWrapped() {
     dentro = '<div class="w-card"><h4>' + esc(sd.t) + '</h4>' +
       fila('Titles', String(w.total)) +
       fila('Hours together', Math.round(w.minutos / 60) + ' h') +
-      fila('Top genre', (w.topGeneros || [])[0] || '') +
+      fila('Top genre', genEn((w.topGeneros || [])[0] || '')) +
       fila('#1 of the year', w.top && w.top[0] ? w.top[0].titulo : (w.mejor ? w.mejor.titulo : '')) +
       fila('Longest streak', w.racha > 1 ? w.racha + ' weeks' : '') +
       proms.map(function (k) { return fila(k + ' rates on average', '⭐ ' + w.promedios[k]); }).join('') +
@@ -1419,12 +1490,12 @@ var DEMO = {
   plataformas: ['Netflix', 'Max', 'Disney Plus', 'Prime Video'],
   cines: [{ nombre: 'Cine Colombia', url: 'https://www.cinecolombia.com' }, { nombre: 'Cinépolis', url: 'https://cinepolis.com.co' }],
   lista: [
-    { t: 'Sunrise on the Reaping', cat: 'Película', ref: 'movie:1', estado: '🎬 En cartelera · semana 3 · ⏳ probablemente sale pronto', fecha: '2026-11-20', poster: '', punt: 7.4, anio: '2026', gen: ['Drama', 'Ciencia ficción'], plat: [], alquiler: false, trailer: 'https://youtube.com', sinop: 'Han pasado 24 años desde los Juegos del Hambre que marcaron a Haymitch Abernathy. Esta es su historia.', propuso: 'Andre', dur: 133 },
+    { t: 'Sunrise on the Reaping', cat: 'Película', ref: 'movie:1', estado: '🎬 En cartelera · semana 3 · ⏳ probablemente sale pronto', fecha: '2026-11-20', poster: '', punt: 7.4, anio: '2026', gen: ['Drama', 'Ciencia ficción'], plat: [], alquiler: false, trailer: 'https://youtube.com', sinop: 'Twenty-four years before Katniss, the Games that broke Haymitch Abernathy. This is his story.', propuso: 'Andre', dur: 133 },
     { t: 'Avengers: Doomsday', cat: 'Película', ref: 'movie:2', estado: 'Próximo estreno', fecha: '2026-12-18', poster: '', punt: null, anio: '2026', gen: ['Acción', 'Ciencia ficción'], plat: [], trailer: '', sinop: '', propuso: 'Rafa', dur: 0 },
-    { t: 'Breaking Bad', cat: 'Serie', ref: 'tv:3', estado: 'Disponible', fecha: '', poster: '', punt: 9.5, anio: '2008', gen: ['Drama', 'Crimen'], plat: ['Netflix'], trailer: 'https://youtube.com', sinop: 'Un profesor de química con cáncer empieza a cocinar metanfetamina.', propuso: 'Rafa', epDur: 47, eps: 62, liberados: 62, vistosEp: 8, sigue: 'T2E2', min: 2538, temporadas: [{ n: 1, eps: 7 }, { n: 2, eps: 13 }, { n: 3, eps: 13 }] },
-    { t: 'Coraline', cat: 'Película', ref: 'movie:4', estado: 'Disponible', fecha: '', poster: '', punt: 7.8, anio: '2009', gen: ['Animación', 'Fantasía'], plat: ['Netflix'], trailer: 'https://youtube.com', sinop: 'Coraline descubre una puerta secreta hacia una versión alterna de su vida.', propuso: 'Andre', dur: 100 },
-    { t: 'Prisoners', cat: 'Película', ref: 'movie:5', estado: 'Disponible', fecha: '', poster: '', punt: 8.1, anio: '2013', gen: ['Suspenso', 'Drama'], plat: ['Netflix', 'Mubi'], trailer: 'https://youtube.com', sinop: 'Un padre busca a su hija desaparecida.', propuso: 'Rafa', dur: 153 },
-    { t: 'The Fellowship of the Ring', cat: 'Película', ref: 'movie:6', estado: 'Disponible', fecha: '', poster: '', punt: 8.4, anio: '2001', gen: ['Fantasía', 'Aventura'], plat: [], alquiler: true, trailer: 'https://youtube.com', sinop: 'Un hobbit recibe el Anillo Único.', propuso: 'Rafa', dur: 178 }
+    { t: 'Breaking Bad', cat: 'Serie', ref: 'tv:3', estado: 'Disponible', fecha: '', poster: '', punt: 9.5, anio: '2008', gen: ['Drama', 'Crimen'], plat: ['Netflix'], trailer: 'https://youtube.com', sinop: 'A chemistry teacher with cancer starts cooking meth.', propuso: 'Rafa', epDur: 47, eps: 62, liberados: 62, vistosEp: 8, sigue: 'T2E2', min: 2538, temporadas: [{ n: 1, eps: 7 }, { n: 2, eps: 13 }, { n: 3, eps: 13 }] },
+    { t: 'Coraline', cat: 'Película', ref: 'movie:4', estado: 'Disponible', fecha: '', poster: '', punt: 7.8, anio: '2009', gen: ['Animación', 'Fantasía'], plat: ['Netflix'], trailer: 'https://youtube.com', sinop: 'Coraline finds a secret door to an alternate version of her life.', propuso: 'Andre', dur: 100 },
+    { t: 'Prisoners', cat: 'Película', ref: 'movie:5', estado: 'Disponible', fecha: '', poster: '', punt: 8.1, anio: '2013', gen: ['Suspenso', 'Drama'], plat: ['Netflix', 'Mubi'], trailer: 'https://youtube.com', sinop: 'A father searches for his missing daughter.', propuso: 'Rafa', dur: 153 },
+    { t: 'The Fellowship of the Ring', cat: 'Película', ref: 'movie:6', estado: 'Disponible', fecha: '', poster: '', punt: 8.4, anio: '2001', gen: ['Fantasía', 'Aventura'], plat: [], alquiler: true, trailer: 'https://youtube.com', sinop: 'A hobbit inherits the One Ring.', propuso: 'Rafa', dur: 178 }
   ],
   vistos: [
     { t: 'Sense and Sensibility', cat: 'Película', ref: 'movie:7', fecha: '2026-12-05', veces: 1, notas: { Rafa: 8 }, poster: '/xmfC7mUIZWyc0Mez55qwoHTQUNJ.jpg', punt: 7.4, min: 136, gen: ['Romance', 'Drama'], anio: '2026' },
@@ -1437,13 +1508,13 @@ function apiDemo(accion, datos) {
     setTimeout(function () {
       if (accion === 'cargar') return res(JSON.parse(JSON.stringify(Object.assign({ ok: 1 }, DEMO))));
       if (accion === 'cartelera') return res({ ocultas: datos.terror ? 0 : 1, items: [
-        { t: 'Dune: Part Three (2026)', nombre: 'Dune: Part Three', ref: 'movie:901', fecha: '2026-12-18', dias: 13, gen: ['Ciencia ficción'], sinop: 'El destino de Arrakis se decide.', poster: '', punt: 0 },
-        { t: 'Shrek 5 (2026)', nombre: 'Shrek 5', ref: 'movie:902', fecha: '2026-12-23', dias: 18, gen: ['Animación'], sinop: 'El ogro vuelve al pantano.', poster: '', punt: 0 }
+        { t: 'Dune: Part Three (2026)', nombre: 'Dune: Part Three', ref: 'movie:901', fecha: '2026-12-18', dias: 13, gen: ['Ciencia ficción'], sinop: 'The fate of Arrakis is decided.', poster: '', punt: 0 },
+        { t: 'Shrek 5 (2026)', nombre: 'Shrek 5', ref: 'movie:902', fecha: '2026-12-23', dias: 18, gen: ['Animación'], sinop: 'The ogre returns to the swamp.', poster: '', punt: 0 }
       ]});
       if (accion === 'recomendadas') return res({ ocultas: 0, segun: ['Prisoners', 'Sense and Sensibility'],
-        estadoMl: 'Rafa: aprendiendo (6 de 10 notas) · Andre: modelo activo (acierta ±0.8 vs ±1.3 de TMDB)', items: [
-        { t: 'Zodiac (2007)', nombre: 'Zodiac', ref: 'movie:903', tipo: 'Película', anio: '2007', poster: '', punt: 7.5, porque: ['Prisoners'], losDos: 7.9, pred: { Rafa: 8.4, Andre: 7.9 }, razones: ['suspenso', 'años 2000'], sinop: 'La cacería del asesino del Zodiaco.' },
-        { t: 'Emma (2020)', nombre: 'Emma', ref: 'movie:904', tipo: 'Película', anio: '2020', poster: '', punt: 7.1, porque: ['Sense and Sensibility'], losDos: 7.4, pred: { Rafa: 7.4, Andre: 8.1 }, razones: ['romance'], sinop: 'Jane Austen con colores pastel.' }
+        estadoMl: 'Rafa: aprendiendo (6 de 10 notas) · Andre: modelo activo (acierta ±0.8 vs ±1.3 de TMDB)', items: [   // se traduce con mlEn
+        { t: 'Zodiac (2007)', nombre: 'Zodiac', ref: 'movie:903', tipo: 'Película', anio: '2007', poster: '', punt: 7.5, porque: ['Prisoners'], losDos: 7.9, pred: { Rafa: 8.4, Andre: 7.9 }, razones: ['suspenso', 'años 2000'], sinop: 'The hunt for the Zodiac killer.' },
+        { t: 'Emma (2020)', nombre: 'Emma', ref: 'movie:904', tipo: 'Película', anio: '2020', poster: '', punt: 7.1, porque: ['Sense and Sensibility'], losDos: 7.4, pred: { Rafa: 7.4, Andre: 8.1 }, razones: ['romance'], sinop: 'Jane Austen in pastel colors.' }
       ]});
       if (accion === 'temporada') return res({ eps: [
         { e: 1, nombre: 'Seven Thirty-Seven', fecha: '2009-03-08', min: 47, punt: 8.5, salio: true, visto: true, notas: { Rafa: 9 } },
